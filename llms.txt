@@ -1,0 +1,37 @@
+# db2pq
+
+> db2pq 0.4.0 exports PostgreSQL and WRDS tables to Parquet and checks local files. Use the CLI for routine tasks and Python for custom queries.
+
+## Start offline
+
+Run from the user's project directory. Use `uv run db2pq` in a uv project or `python -m db2pq` with the intended interpreter.
+
+```bash
+db2pq --version
+db2pq doctor --json
+db2pq check crsp.dsf comp.funda --json
+db2pq inventory --schema crsp --json
+db2pq update crsp.msf --dry-run --json
+```
+
+Check the account and destination before downloading. Explicit arguments override the nearest `.env`, which overrides the shell. If `doctor` reports `source` as `cwd`, files go under the working directory. A readable footer does not prove a file is complete or current. A dry run checks local paths only.
+
+## Update only when requested
+
+- `db2pq update crsp.msf --archive --json` reads WRDS and keeps the previous file. Use `--database NAME` for a different PostgreSQL database.
+- Use a separate destination for a sample, for example `db2pq update comp.funda --obs 100 --alt-table-name funda_sample`.
+- Keep credentials out of commands, logs and replies. The CLI never prompts. Stop on a missing credential and tell the user what is missing.
+- Exit 0 includes `up_to_date`. On exit 1, report missing or unreadable files, missing source tables, unknown dates or empty results. On exit 2, read the error on stderr. Do not retry with `--force` automatically.
+
+## Python
+
+Set `DB2PQ_NONINTERACTIVE=1` for unattended Python runs. Check the project setting first. Use `db2pq.pq_check(["crsp.msf"])` for local checks. For an authorized update, `db2pq.wrds_update_pq("msf", "crsp", archive=True)` returns an `UpdateResult`. Inspect `result.status`. Only `written` supplies a path in `result.path`.
+
+## Documentation
+
+- [Command line and exit codes](https://iangow.github.io/db2pq/cli.html)
+- [Credentials and project settings](https://iangow.github.io/db2pq/authentication.html)
+- [Python API](https://iangow.github.io/db2pq/reference/index.html)
+- [WRDS updates and result statuses](https://iangow.github.io/db2pq/wrds-to-pq.html)
+- [Local Parquet examples](https://iangow.github.io/db2pq/parquet-utilities-examples.html)
+- [Contributor instructions](https://github.com/iangow/db2pq/blob/main/AGENTS.md)
