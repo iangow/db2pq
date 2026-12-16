@@ -26,8 +26,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   `db2pq[ibis]` to work with Ibis expressions. Multi-file summaries from
   `pq_last_modified()` retain their pandas output when pandas is available
   and return records otherwise.
-- Read the calling project's `.env` before resolving the data directory or
-  deciding whether to prompt. An explicit `interactive` argument takes priority.
+- **Breaking change.** The nearest `.env` now takes precedence over shell
+  settings, including the WRDS account, data directory, PostgreSQL defaults
+  and Python prompt setting. Explicit arguments still take priority.
 - Read file-level `last_modified` metadata written by Polars as well as
   metadata embedded in the Arrow schema.
 

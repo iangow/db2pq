@@ -96,17 +96,16 @@ through DuckDB or ADBC.
 
 ```{python}
 #| eval: false
-import os
-
 import ibis
 from ibis import _
 from db2pq import ibis_to_pq
+from db2pq.credentials import get_wrds_username
 
 db = ibis.postgres.connect(
     host="wrds-pgdata.wharton.upenn.edu",
     port=9737,
     database="wrds",
-    user=os.environ["WRDS_ID"],
+    user=get_wrds_username(),
 )
 
 factors_daily = db.table("factors_daily", database="ff")

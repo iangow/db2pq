@@ -31,10 +31,10 @@ Parquet files lazily instead of reading them into memory all at once.
 
 ```python
 from pathlib import Path
-import os
 import polars as pl
+from db2pq.inventory import data_dir_info
 
-data_dir = Path(os.environ["DATA_DIR"])
+data_dir = Path(data_dir_info()["data_dir"])
 
 msi = pl.scan_parquet(data_dir / "crsp" / "msi.parquet")
 msf = pl.scan_parquet(data_dir / "crsp" / "msf.parquet")

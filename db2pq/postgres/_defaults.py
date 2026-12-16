@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import os
 import getpass
 
-from .wrds import _load_dotenv
+from .._settings import settings
+
 
 def resolve_pg_connection(
     *,
@@ -12,11 +12,11 @@ def resolve_pg_connection(
     dbname: str | None = None,
     port: int | None = None,
 ) -> tuple[str, str, str, int]:
-    _load_dotenv()
-    user = user or os.getenv("PGUSER") or getpass.getuser()
-    host = host or os.getenv("PGHOST", "localhost")
-    dbname = dbname or os.getenv("PGDATABASE") or user
-    port = int(port or os.getenv("PGPORT") or 5432)
+    env = settings()
+    user = user or env.get("PGUSER") or getpass.getuser()
+    host = host or env.get("PGHOST", "localhost")
+    dbname = dbname or env.get("PGDATABASE") or user
+    port = int(port or env.get("PGPORT") or 5432)
     return user, host, dbname, port
 
 def resolve_uri(

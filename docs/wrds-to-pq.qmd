@@ -52,11 +52,10 @@ Parquet files are written as:
 If `DATA_DIR` is unset and you do not pass `data_dir=`, `db2pq` falls back to the current working directory.
 
 As you might expect `WRDS_ID` should contain your WRDS ID.^[For compatibility with [Tidy Finance](https://www.tidy-finance.org/python/setting-up-your-environment.html#creating-environment-variables), `db2pq` also accepts values in `WRDS_USER`.]
-If you have not configured the `WRDS_ID` environment variable, you will be prompted by `db2pq` to enter your WRDS ID (`db2pq` will also suggest adding this to and `.env` file in the directory you are calling Python from). 
-If the WRDS PostgreSQL password is not yet in `.pgpass`, `db2pq` will prompt you for it and save it for later use.
+In an interactive Python session, `db2pq` can prompt for a missing username or password and save the password in `.pgpass`.
 
-The best approach is to save these variables in a file named `.env` either in the calling directory or in your home directory.
-For example:
+To use a particular account and data directory for this project, save them in a file named `.env` at its root.
+Explicit arguments take priority, followed by the nearest `.env` and then the shell.
 
 ```text
 WRDS_ID=your_wrds_id

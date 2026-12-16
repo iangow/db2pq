@@ -26,8 +26,7 @@ from db2pq.credentials import (
 @pytest.fixture(autouse=True)
 def _disable_dotenv(monkeypatch):
     monkeypatch.delenv("DB2PQ_NONINTERACTIVE", raising=False)
-    monkeypatch.setattr("db2pq.credentials._load_dotenv", lambda: None)
-    monkeypatch.setattr("db2pq.postgres.wrds._load_dotenv", lambda: None)
+    monkeypatch.setenv("PYTHON_DOTENV_DISABLED", "1")
 
 
 def _install_fake_pgtoolkit(monkeypatch):

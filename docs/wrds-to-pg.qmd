@@ -54,10 +54,8 @@ For the destination database, the PostgreSQL defaults come from the usual
 environment variables such as `PGUSER`, `PGHOST`, `PGDATABASE`, and `PGPORT`,
 unless you pass `user=`, `host=`, `dbname=`, or `port=` explicitly.
 
-It is often convenient to store these in a project-level `.env` file.
-The best approach is usually to save these variables in a file named `.env`
-either in the calling directory or in your home directory.
-For example:
+For project-specific defaults, save these settings in a file named `.env`
+in the project directory. The nearest `.env` takes priority over the shell.
 
 ```text
 WRDS_ID=your_wrds_id

@@ -3,13 +3,12 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..postgres.wrds import _load_dotenv
+from .._settings import settings
 
 
 def resolve_data_dir(data_dir: str | Path | None = None) -> Path:
     if data_dir is None:
-        _load_dotenv()
-        data_dir = os.getenv("DATA_DIR") or os.getcwd()
+        data_dir = settings().get("DATA_DIR") or os.getcwd()
     return Path(os.path.expanduser(data_dir)).expanduser()
 
 def get_pq_file(table_name, schema, *, data_dir=None):

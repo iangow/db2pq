@@ -1,18 +1,13 @@
 from __future__ import annotations
 
 import getpass
-import os
 from pathlib import Path
 
 import psycopg
 import pytest
 
 from db2pq import close_adbc_cached
-from db2pq.postgres.wrds import _load_dotenv
-
-
-def _pg_setting(name: str, default: str) -> str:
-    return os.getenv(name, default)
+from db2pq._settings import libpq_environment, settings
 
 
 _LOCAL_PG_FIXTURES = {
@@ -62,19 +57,19 @@ def pytest_collection_modifyitems(config, items):
 
 @pytest.fixture(scope="session")
 def pg_test_config() -> dict[str, str | int]:
-    _load_dotenv()
-    default_user = os.getenv("PGUSER") or getpass.getuser()
-    default_host = os.getenv("PGHOST") or "localhost"
-    default_port = os.getenv("PGPORT") or "5432"
-    src_user = _pg_setting("DB2PQ_TEST_SRC_PGUSER", _pg_setting("DB2PQ_TEST_PGUSER", default_user))
-    src_host = _pg_setting("DB2PQ_TEST_SRC_PGHOST", _pg_setting("DB2PQ_TEST_PGHOST", default_host))
-    src_port = int(_pg_setting("DB2PQ_TEST_SRC_PGPORT", _pg_setting("DB2PQ_TEST_PGPORT", default_port)))
-    dst_user = _pg_setting("DB2PQ_TEST_DST_PGUSER", _pg_setting("DB2PQ_TEST_PGUSER", src_user))
-    dst_host = _pg_setting("DB2PQ_TEST_DST_PGHOST", _pg_setting("DB2PQ_TEST_PGHOST", src_host))
-    dst_port = int(_pg_setting("DB2PQ_TEST_DST_PGPORT", _pg_setting("DB2PQ_TEST_PGPORT", str(src_port))))
-    database = _pg_setting("DB2PQ_TEST_DB", "test")
-    src_db = _pg_setting("DB2PQ_TEST_SRC_DB", database)
-    dst_db = _pg_setting("DB2PQ_TEST_DST_DB", database)
+    env = settings()
+    default_user = env.get("PGUSER") or getpass.getuser()
+    default_host = env.get("PGHOST") or "localhost"
+    default_port = env.get("PGPORT") or "5432"
+    src_user = env.get("DB2PQ_TEST_SRC_PGUSER", env.get("DB2PQ_TEST_PGUSER", default_user))
+    src_host = env.get("DB2PQ_TEST_SRC_PGHOST", env.get("DB2PQ_TEST_PGHOST", default_host))
+    src_port = int(env.get("DB2PQ_TEST_SRC_PGPORT", env.get("DB2PQ_TEST_PGPORT", default_port)))
+    dst_user = env.get("DB2PQ_TEST_DST_PGUSER", env.get("DB2PQ_TEST_PGUSER", src_user))
+    dst_host = env.get("DB2PQ_TEST_DST_PGHOST", env.get("DB2PQ_TEST_PGHOST", src_host))
+    dst_port = int(env.get("DB2PQ_TEST_DST_PGPORT", env.get("DB2PQ_TEST_PGPORT", str(src_port))))
+    database = env.get("DB2PQ_TEST_DB", "test")
+    src_db = env.get("DB2PQ_TEST_SRC_DB", database)
+    dst_db = env.get("DB2PQ_TEST_DST_DB", database)
     return {
         "user": src_user,
         "host": src_host,
@@ -92,7 +87,8 @@ def pg_test_config() -> dict[str, str | int]:
 
 def _connect_or_skip(uri: str):
     try:
-        return psycopg.connect(uri)
+        with libpq_environment():
+            return psycopg.connect(uri)
     except Exception as exc:  # pragma: no cover - skip path depends on local env
         pytest.skip(f"PostgreSQL connection unavailable for integration test: {exc}")
 

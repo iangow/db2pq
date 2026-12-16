@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from .._settings import libpq_environment
 from ..types import normalize_col_types
 from .comments import get_pg_conn
 from .introspect import get_table_column_types, get_table_columns, get_table_numeric_bounds
@@ -171,9 +172,10 @@ def read_postgres_table(
             qualified_alias="wrds",
         )
 
-    con.execute(
-        f"ATTACH '{uri}' AS wrds (TYPE postgres, SCHEMA '{schema}')"
-    )
+    with libpq_environment():
+        con.execute(
+            f"ATTACH '{uri}' AS wrds (TYPE postgres, SCHEMA '{schema}')"
+        )
     relation = con.sql(plan.qualified_sql)
     return DuckDBArrowQuery(
         connection=con,
@@ -201,7 +203,8 @@ def read_postgres_query(
 
     attach_uri = _duckdb_sql_string_literal(uri)
     query_sql = _duckdb_sql_string_literal(sql)
-    con.execute(f"ATTACH '{attach_uri}' AS pgdb (TYPE postgres)")
+    with libpq_environment():
+        con.execute(f"ATTACH '{attach_uri}' AS pgdb (TYPE postgres)")
     relation = con.sql(
         f"SELECT * FROM postgres_query('pgdb', '{query_sql}')"
     )

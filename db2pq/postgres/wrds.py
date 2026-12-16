@@ -1,21 +1,14 @@
-import os
+from .._settings import settings
 
 WRDS_HOST = "wrds-pgdata.wharton.upenn.edu"
 WRDS_PORT = 9737
 WRDS_DB   = "wrds"
 
-def _load_dotenv() -> None:
-    try:
-        from dotenv import find_dotenv, load_dotenv
-    except ImportError:
-        return
-    dotenv_path = find_dotenv(usecwd=True)
-    if dotenv_path:
-        load_dotenv(dotenv_path)
 
 def resolve_wrds_id(wrds_id: str | None = None) -> str:
-    _load_dotenv()
-    wrds_id = wrds_id or os.getenv("WRDS_ID") or os.getenv("WRDS_USER")
+    if not wrds_id:
+        env = settings()
+        wrds_id = env.get("WRDS_ID") or env.get("WRDS_USER")
     if not wrds_id:
         raise ValueError(
             "WRDS username not found.\n"

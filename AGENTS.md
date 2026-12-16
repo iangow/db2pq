@@ -1,6 +1,9 @@
 # Working with db2pq
 
-For unattended runs, set `DB2PQ_NONINTERACTIVE=1`. If WRDS credentials
+For unattended Python runs, set `DB2PQ_NONINTERACTIVE=1`.
+Check the nearest `.env` before a download. Explicit arguments
+take priority, then project settings, then shell variables. This includes
+the WRDS account, `DATA_DIR` and the Python prompt setting. If WRDS credentials
 are missing, report the error and stop the download. Keep passwords
 out of code, logs and messages.
 

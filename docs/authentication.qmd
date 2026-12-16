@@ -19,11 +19,10 @@ password each time.
 
 ## Username resolution
 
-For WRDS-related helpers, `db2pq` looks for a WRDS username in this order:
-
-- an explicit `wrds_id=` function argument
-- `WRDS_ID`
-- `WRDS_USER`
+An explicit `wrds_id=` argument takes priority. Otherwise, `db2pq` checks
+the project's `.env` first, then the shell. Within each it checks `WRDS_ID`
+before `WRDS_USER`. For example, a project's `WRDS_USER` takes precedence
+over an exported `WRDS_ID`.
 
 `WRDS_USER` is accepted mainly for compatibility with Tidy Finance-style
 project setups.
@@ -69,8 +68,9 @@ remove `WRDS_PASSWORD` from the environment if you prefer.
 
 ## Unattended runs
 
-Set `DB2PQ_NONINTERACTIVE=1` in your environment or project `.env` to
-disable credential prompts. If a WRDS download needs a missing username or
+For unattended Python scripts, set `DB2PQ_NONINTERACTIVE=1` in the project's
+`.env` or export it if the project leaves it unset.
+If a WRDS download needs a missing username or
 password, it stops with a `ValueError` before opening a connection.
 For example, a missing password produces this message.
 
@@ -95,8 +95,10 @@ ignores files that are too widely readable.
 
 ## Local `.env` support
 
-`db2pq` automatically loads a local `.env` file when resolving defaults. That
-lets you keep project-local configuration such as:
+`db2pq` searches from the working directory up to the first `.env` file.
+It checks explicit arguments first, then that file, then the shell.
+It reads the file again when resolving defaults, so switching projects in
+Python also switches the defaults. You can set the following variables.
 
 - `WRDS_ID`
 - `WRDS_USER`
@@ -105,7 +107,9 @@ lets you keep project-local configuration such as:
 - `PGHOST`
 - `PGDATABASE`
 - `PGPORT`
+- `PGPASSFILE`
 - `DATA_DIR`
+- `DB2PQ_ENGINE`
 - `DB2PQ_NONINTERACTIVE`
 
 This is especially useful when different projects point at different Parquet

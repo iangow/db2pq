@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import os
+from ._settings import settings
 
 
 _SESSION_DEFAULT_ENGINE: str | None = None
@@ -43,39 +43,26 @@ def get_default_engine() -> str:
     """
     Return the default engine used by db2pq helpers.
 
-    This function checks, in order, a session override set with
-    ``set_default_engine()``, the ``DB2PQ_ENGINE`` environment variable,
-    including values loaded from a local ``.env`` file when
-    ``python-dotenv`` is installed, and finally the built-in default
-    ``"duckdb"``.
+    A session override set with ``set_default_engine()`` takes priority.
+    Otherwise ``DB2PQ_ENGINE`` in the nearest ``.env`` takes precedence over
+    the shell setting. The built-in default is ``"duckdb"``.
 
     Returns
     -------
     str
-        The current session override if one was set with
-        ``set_default_engine()``. Otherwise, the value of the
-        ``DB2PQ_ENGINE`` environment variable, including a value loaded from
-        a local ``.env`` file if available. If neither is set, returns
-        ``"duckdb"``.
+        The selected engine, ``"duckdb"`` or ``"adbc"``.
 
     Examples
     ----------
-    >>> from db2pq import get_default_engine
-    >>> get_default_engine()
-
-    >>> import os
-    >>> os.environ["DB2PQ_ENGINE"] = "adbc"
+    >>> from db2pq import get_default_engine, set_default_engine
+    >>> set_default_engine("adbc")
     >>> get_default_engine()
     'adbc'
     """
-    from .postgres.wrds import _load_dotenv
-
     if _SESSION_DEFAULT_ENGINE is not None:
         return _SESSION_DEFAULT_ENGINE
 
-    _load_dotenv()
-
-    env_value = os.getenv("DB2PQ_ENGINE")
+    env_value = settings().get("DB2PQ_ENGINE")
     if env_value:
         return _normalize_engine(env_value)
 

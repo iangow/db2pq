@@ -3,13 +3,14 @@ import pyarrow.parquet as pq
 import pytest
 
 from db2pq import UpdateResult, wrds_update_pq
+from db2pq._settings import noninteractive_mode
 
 
 pytestmark = pytest.mark.wrds
 
 
-def test_wrds_catalog_export(monkeypatch, data_dir):
-    monkeypatch.setenv("DB2PQ_NONINTERACTIVE", "1")
+@noninteractive_mode()
+def test_wrds_catalog_export(data_dir):
     # PostgreSQL's type catalog is small and independent of the user's subscriptions.
     result = wrds_update_pq(
         "pg_type",

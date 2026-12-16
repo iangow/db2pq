@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .._settings import libpq_environment
 from ._defaults import resolve_uri
 from .wrds import resolve_wrds_id, get_wrds_uri
 
@@ -101,7 +102,6 @@ def get_pg_comment(
     dbname: str | None = None,
     port: int | None = None,
 ) -> str | None:
-    import psycopg
     from ._defaults import resolve_pg_connection
 
     user, host, dbname, port = resolve_pg_connection(
@@ -109,13 +109,14 @@ def get_pg_comment(
     )
 
     conninfo = f"postgresql://{user}@{host}:{port}/{dbname}"
-    with psycopg.connect(conninfo) as conn:
+    with get_pg_conn(conninfo) as conn:
         return get_pg_comment_conn(conn, schema=schema, table_name=table_name)
 
 def get_pg_conn(uri):
     import psycopg
 
-    return psycopg.connect(uri)
+    with libpq_environment():
+        return psycopg.connect(uri)
 
 def get_wrds_conn(wrds_id: str | None = None):
     wrds_id = resolve_wrds_id(wrds_id)

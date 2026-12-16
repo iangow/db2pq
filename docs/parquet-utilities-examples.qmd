@@ -41,13 +41,7 @@ setup before rendering if needed.
 #| echo: false
 #| warning: false
 #| message: false
-import os
 from pathlib import Path
-
-from dotenv import find_dotenv, load_dotenv
-
-dotenv_path = find_dotenv(usecwd=True)
-load_dotenv(dotenv_path or None, override=True)
 
 from db2pq import pq_last_modified, pq_list_files
 ```

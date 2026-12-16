@@ -65,8 +65,9 @@ the WRDS helper to local PostgreSQL.
 
 The read-only WRDS test queries two type names from the PostgreSQL catalog
 and writes to a temporary directory. It uses the configured WRDS account
-without prompting. An exported `WRDS_ID` takes precedence over the project's
-`.env`. A missing credential or failed login fails the requested live test.
+without prompting. Check the project's `.env` before running live tests.
+Its `WRDS_ID` or `WRDS_USER` takes precedence over an exported username.
+A missing credential or failed login fails the requested live test.
 
 ### Local database configuration
 

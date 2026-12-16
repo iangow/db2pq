@@ -14,6 +14,7 @@ from .comments import (
 )
 from .wrds import get_wrds_uri
 from ._defaults import resolve_uri
+from .._settings import libpq_environment
 from ..types import normalize_col_types
 from ..credentials import ensure_pg_access
 # from ..files.paths import resolve_data_dir  # later, when you add pq piece
@@ -137,6 +138,7 @@ def _parquet_reader(pq_file: Path):
     return ds.dataset(pq_file, format="parquet").scanner().to_reader()
 
 
+@libpq_environment()
 def _duckdb_load_parquet_to_pg(*, pq_file: Path, dst_uri: str, dst_schema: str, dst_table_name: str) -> None:
     import duckdb
 
@@ -208,7 +210,9 @@ def parquet_write_pg(
             import adbc_driver_postgresql.dbapi as adbc_dbapi
 
             reader = _parquet_reader(pq_file)
-            with adbc_dbapi.connect(dst_uri) as adbc_conn, adbc_conn.cursor() as cur:
+            with libpq_environment():
+                adbc_conn = adbc_dbapi.connect(dst_uri)
+            with adbc_conn, adbc_conn.cursor() as cur:
                 cur.adbc_ingest(
                     dst_table_name,
                     reader,

@@ -1,5 +1,9 @@
 import duckdb
 
+from .._settings import libpq_environment
+
+
+@libpq_environment()
 def create_table_from_select_duckdb(
     *,
     select_sql: str,

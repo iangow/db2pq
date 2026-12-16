@@ -1,9 +1,9 @@
 """Inspect local Parquet metadata without connecting to a database."""
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
+from ._settings import settings
 from .files.parquet import _last_modified_from_footer
 from .files.paths import resolve_data_dir
 
@@ -64,10 +64,12 @@ def data_dir_info(data_dir=None) -> dict:
     ``"cwd"`` means ``DATA_DIR`` is not set and Parquet files would be written
     under the current working directory.
     """
+    source = "argument"
+    if data_dir is None:
+        data_dir = settings().get("DATA_DIR")
+        source = "DATA_DIR" if data_dir else "cwd"
+        data_dir = data_dir or Path.cwd()
     resolved = resolve_data_dir(data_dir)
-    source = "DATA_DIR" if os.getenv("DATA_DIR") else "cwd"
-    if data_dir is not None:
-        source = "argument"
     return {"data_dir": str(resolved), "source": source, "exists": resolved.is_dir()}
 
 

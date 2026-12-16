@@ -10,7 +10,8 @@ from typing import Any
 
 from psycopg.conninfo import conninfo_to_dict
 
-from .postgres.wrds import _load_dotenv, get_wrds_uri, resolve_wrds_id
+from ._settings import libpq_environment, noninteractive, settings
+from .postgres.wrds import get_wrds_uri, resolve_wrds_id
 
 
 @dataclass(frozen=True)
@@ -67,29 +68,29 @@ def _single_value(name: str, value: str | None) -> str | None:
     return value
 
 
-def _normalize_hostname(params: dict[str, str]) -> str:
+def _normalize_hostname(params: dict[str, str], env) -> str:
     host = _single_value("host", params.get("host"))
     hostaddr = _single_value("hostaddr", params.get("hostaddr"))
-    hostname = host or hostaddr or os.getenv("PGHOST") or "localhost"
+    hostname = host or hostaddr or env.get("PGHOST") or "localhost"
     if hostname in {"/tmp", "/var/run/postgresql"}:
         return "localhost"
     return hostname
 
 
-def _normalize_port(params: dict[str, str]) -> str:
-    return str(_single_value("port", params.get("port")) or os.getenv("PGPORT") or "5432")
+def _normalize_port(params: dict[str, str], env) -> str:
+    return str(_single_value("port", params.get("port")) or env.get("PGPORT") or "5432")
 
 
-def _normalize_username(params: dict[str, str]) -> str:
-    return _single_value("user", params.get("user")) or os.getenv("PGUSER") or getpass.getuser()
+def _normalize_username(params: dict[str, str], env) -> str:
+    return _single_value("user", params.get("user")) or env.get("PGUSER") or getpass.getuser()
 
 
-def _normalize_database(params: dict[str, str], username: str) -> str:
-    return _single_value("dbname", params.get("dbname")) or os.getenv("PGDATABASE") or username
+def _normalize_database(params: dict[str, str], env, username: str) -> str:
+    return _single_value("dbname", params.get("dbname")) or env.get("PGDATABASE") or username
 
 
-def _resolve_passfile(params: dict[str, str]) -> Path:
-    raw_path = _single_value("passfile", params.get("passfile")) or os.getenv("PGPASSFILE")
+def _resolve_passfile(params: dict[str, str], env) -> Path:
+    raw_path = _single_value("passfile", params.get("passfile")) or env.get("PGPASSFILE")
     return Path(os.path.expanduser(raw_path)) if raw_path else _default_pgpass_path()
 
 
@@ -124,15 +125,15 @@ def _port_for_entry(port: str) -> int:
 
 
 def resolve_connection_target(conninfo: str = "", **kwargs: str | None) -> CredentialTarget:
-    _load_dotenv()
+    env = settings()
     params = conninfo_to_dict(conninfo, **kwargs)
-    username = _normalize_username(params)
+    username = _normalize_username(params, env)
     return CredentialTarget(
-        hostname=_normalize_hostname(params),
-        port=_normalize_port(params),
-        database=_normalize_database(params, username),
+        hostname=_normalize_hostname(params, env),
+        port=_normalize_port(params, env),
+        database=_normalize_database(params, env, username),
         username=username,
-        passfile=_resolve_passfile(params),
+        passfile=_resolve_passfile(params, env),
     )
 
 
@@ -145,8 +146,7 @@ def get_wrds_conninfo(username: str | None = None) -> str:
 
 
 def get_wrds_password() -> str | None:
-    _load_dotenv()
-    return os.getenv("WRDS_PASSWORD")
+    return settings().get("WRDS_PASSWORD")
 
 
 def find_pgpass_entry(conninfo: str = "", **kwargs: str | None) -> PgPassLookup:
@@ -173,16 +173,15 @@ _FALSEY = {"", "0", "false", "no", "off"}
 def is_interactive(interactive: bool | None = None) -> bool:
     """Decide whether db2pq may prompt on stdin.
 
-    An explicit ``interactive`` argument wins. Otherwise prompts are allowed
-    unless the ``DB2PQ_NONINTERACTIVE`` environment variable is set to a
-    true value. Scripts, CI jobs and coding agents should set it, so that a
-    missing credential raises an error naming the fix instead of waiting on
-    a prompt that nobody will answer.
+    An explicit ``interactive`` argument wins. The CLI disables prompts.
+    For Python calls, a true ``DB2PQ_NONINTERACTIVE`` setting disables prompts.
+    The nearest ``.env`` takes priority over the shell.
     """
     if interactive is not None:
         return bool(interactive)
-    _load_dotenv()
-    flag = os.getenv("DB2PQ_NONINTERACTIVE", "").strip().lower()
+    if noninteractive.get():
+        return False
+    flag = settings().get("DB2PQ_NONINTERACTIVE", "").strip().lower()
     return flag in _FALSEY
 
 
@@ -299,7 +298,7 @@ def _probe_connection(target: CredentialTarget) -> None:
     conninfo = (
         f"postgresql://{target.username}@{target.hostname}:{target.port}/{target.database}"
     )
-    with psycopg.connect(conninfo, passfile=str(target.passfile)):
+    with libpq_environment(), psycopg.connect(conninfo, passfile=str(target.passfile)):
         return
 
 
@@ -335,7 +334,7 @@ def ensure_pg_access(
                 "PostgreSQL authentication failed. Check your credentials in .pgpass."
             ) from exc
 
-    env_password = os.getenv(password_env_var) if password_env_var else None
+    env_password = settings().get(password_env_var) if password_env_var else None
     if env_password:
         if prompt_yes_no(
             f"Found `{password_env_var}` in the environment. Save it to {target.passfile} now?",

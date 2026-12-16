@@ -10,6 +10,7 @@ from .introspect import (
     get_table_numeric_bounds,
 )
 from .select_sql import count_wrds_rows, plan_wrds_query, select_columns
+from .._settings import libpq_environment
 from ..types import normalize_col_types
 
 
@@ -40,6 +41,18 @@ def _get_cached_adbc_database(uri: str):
             )
             _ADBC_DATABASE_CACHE[uri] = db
         return db
+
+
+@libpq_environment()
+def _adbc_connection(uri: str):
+    import adbc_driver_manager
+
+    shared_adbc_db = _get_cached_adbc_database(uri)
+    return adbc_driver_manager.dbapi.Connection(
+        shared_adbc_db,
+        adbc_driver_manager.AdbcConnection(shared_adbc_db._db),
+        autocommit=False,
+    )
 
 
 def close_adbc_cached() -> None:
@@ -119,7 +132,7 @@ def export_postgres_table_via_adbc(
 ):
     from ..files.parquet import write_record_batch_reader_to_parquet
 
-    adbc_dbapi = _require_adbc_driver()
+    _require_adbc_driver()
     out_path = Path(out_file).expanduser()
     col_types = normalize_col_types(col_types, engine="postgres")
 
@@ -163,15 +176,7 @@ def export_postgres_table_via_adbc(
         )
         sql = plan.sql
 
-    import adbc_driver_manager
-
-    shared_adbc_db = _get_cached_adbc_database(uri)
-    adbc_conn = adbc_driver_manager.dbapi.Connection(
-        shared_adbc_db,
-        adbc_driver_manager.AdbcConnection(shared_adbc_db._db),
-        autocommit=False,
-    )
-    with adbc_conn:
+    with _adbc_connection(uri) as adbc_conn:
         with adbc_conn.cursor() as cur:
             stmt_options = {}
             if adbc_batch_size_hint_bytes is not None:
@@ -221,15 +226,7 @@ def export_postgres_query_via_adbc(
     _require_adbc_driver()
     out_path = Path(out_file).expanduser()
 
-    import adbc_driver_manager
-
-    shared_adbc_db = _get_cached_adbc_database(uri)
-    adbc_conn = adbc_driver_manager.dbapi.Connection(
-        shared_adbc_db,
-        adbc_driver_manager.AdbcConnection(shared_adbc_db._db),
-        autocommit=False,
-    )
-    with adbc_conn:
+    with _adbc_connection(uri) as adbc_conn:
         with adbc_conn.cursor() as cur:
             stmt_options = {}
             if adbc_batch_size_hint_bytes is not None:

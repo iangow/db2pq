@@ -54,8 +54,12 @@ pip install --upgrade "db2pq[ibis]"
 
 ## Environment variables
 
-`db2pq` supports explicit function arguments and environment-based defaults.
-It also loads a local `.env` file automatically (via `python-dotenv`) when resolving defaults.
+Explicit Python arguments take priority.
+For other settings, `db2pq` looks for the nearest `.env` starting in the
+working directory and searching up through its parents. Values in that
+file take precedence over exported shell variables. For example, a project's
+`WRDS_ID` determines which account to use even if your shell exports a
+different ID. Keys absent from the file still use the shell.
 
 Connection defaults:
 
@@ -70,13 +74,14 @@ WRDS + output defaults:
 - `WRDS_USER`: accepted as a synonym for `WRDS_ID` for compatibility with Tidy Finance-style setups
 - `WRDS_PASSWORD`: if present and no WRDS `.pgpass` entry exists, `db2pq` can offer to save it to `.pgpass`
 - `DATA_DIR`: base directory where Parquet files are written
-- `DB2PQ_NONINTERACTIVE`: set to `1` to disable credential prompts
+- `DB2PQ_ENGINE`: default export engine (`duckdb` or `adbc`)
+- `DB2PQ_NONINTERACTIVE`: set to `1` to disable Python credential prompts
 
-Example shell setup:
+For example, a project's `.env` might contain these two lines.
 
 ```bash
-export WRDS_ID="your_wrds_id"
-export DATA_DIR="$HOME/pq_data"
+WRDS_ID=your_wrds_id
+DATA_DIR=~/pq_data
 ```
 
 If `WRDS_ID` is not set, WRDS helpers such as `wrds_update_pq()` and
@@ -87,8 +92,9 @@ securely and save it for future connections. For compatibility with the Tidy
 Finance Python setup, `db2pq` also recognizes `WRDS_USER` and can offer to
 copy `WRDS_PASSWORD` into `.pgpass`.
 
-For unattended runs, set `DB2PQ_NONINTERACTIVE=1` in the environment or in
-the project's `.env`. A missing WRDS username or password raises a
+For unattended Python runs,
+set `DB2PQ_NONINTERACTIVE=1` in the project's `.env` or export it if the
+project leaves it unset. A missing WRDS username or password raises a
 `ValueError` before the download starts. Run once with prompts enabled
 to save your password.
 
