@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-16
+
+### Added
+
+- Run `db2pq guide` or `python -m db2pq guide` to read the
+  [agent guide](https://iangow.github.io/db2pq/llms.txt) offline.
+  Each installation includes its own copy of `llms.txt`.
+- `db2pq doctor --json` now includes an `agent_guide` field with the command
+  to run. The plain-text report is unchanged.
+
 ## [0.4.0] - 2026-12-16
 
 ### Added
@@ -232,7 +242,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Added WRDS SSH setup documentation for SAS-based metadata workflows.
 - Improved API and output layout documentation.
 
-[Unreleased]: https://github.com/iangow/db2pq/compare/0.4.0...HEAD
+[Unreleased]: https://github.com/iangow/db2pq/compare/0.4.1...HEAD
+[0.4.1]: https://github.com/iangow/db2pq/releases/tag/0.4.1
 [0.4.0]: https://github.com/iangow/db2pq/releases/tag/0.4.0
 [0.2.9]: https://github.com/iangow/db2pq/releases/tag/0.2.9
 [0.2.8]: https://github.com/iangow/db2pq/releases/tag/0.2.8

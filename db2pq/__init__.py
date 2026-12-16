@@ -4,7 +4,7 @@ Run `python -m db2pq guide` for the offline agent guide (llms.txt).
 """
 
 name = "db2pq"
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 from importlib import import_module
 
