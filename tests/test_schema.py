@@ -3,6 +3,8 @@ from __future__ import annotations
 from contextlib import nullcontext
 import uuid
 
+import psycopg
+
 from db2pq import wrds_get_tables
 
 

@@ -33,56 +33,49 @@ uv pip install -e ".[dev]"
 3. Commit with a clear message.
 4. Open a pull request (or merge directly if you are maintaining solo).
 
-Run tests with:
+## Testing
+
+The default suite runs offline, including simulated responses for all five
+outcomes of `wrds_update_pq()`.
 
 ```bash
-uv run python -m pytest
+uv run --extra dev python -m pytest
 ```
 
-Database-backed integration tests are intended to run locally. They are marked
-with `local_pg` automatically when they rely on the PostgreSQL test fixtures in
-`tests/conftest.py`.
+Each flag adds a group of integration tests. You can combine flags or
+use `-m` to narrow the selection.
 
-Run only the local PostgreSQL integration tests with:
+| Flag | What the tests need | Run this group alone |
+|---|---|---|
+| `--run-pg` | A writable PostgreSQL database | `--run-pg -m local_pg` |
+| `--run-pg-data` | Preloaded PostgreSQL tables such as `crsp.msf_v2` | `--run-pg-data -m local_data` |
+| `--run-wrds` | A working WRDS account | `--run-wrds -m wrds` |
+
+For a local development run with both offline and PostgreSQL tests, use
 
 ```bash
-uv run python -m pytest -m local_pg
+uv run --extra dev python -m pytest --run-pg
 ```
 
-Run everything except the local PostgreSQL integration tests with:
+The PostgreSQL tests create uniquely named objects in the `public` schema
+and remove them after each test. They compare the values inserted into
+PostgreSQL with the Parquet file and the table imported back through
+DuckDB and ADBC. They also check all five update outcomes by directing
+the WRDS helper to local PostgreSQL.
 
-```bash
-uv run python -m pytest -m "not local_pg"
-```
+The read-only WRDS test queries two type names from the PostgreSQL catalog
+and writes to a temporary directory. It uses the configured WRDS account
+without prompting. An exported `WRDS_ID` takes precedence over the project's
+`.env`. A missing credential or failed login fails the requested live test.
 
-These tests expect a locally accessible PostgreSQL instance and will skip
-cleanly if the configured database is unavailable or a required source table is
-missing. The default source database is `iangow`, and tests may depend on known
-tables such as `crsp.msf_v2`.
+### Local database configuration
 
-## Notes for Agents
+By default, both source and destination use the database `test`.
+Set `DB2PQ_TEST_DB` to use a different database for both. The fixtures
+read `PGHOST`, `PGPORT` and `PGUSER` from the environment or the project's
+`.env`. Tests skip if the database or a required preloaded table is unavailable.
 
-If you are an automated coding agent or AI assistant working in this
-repository:
-
-- Treat tests marked `local_pg` as local integration tests, not CI
-  requirements.
-- Do not assume a PostgreSQL test database exists unless the local environment
-  indicates one is available.
-- Prefer `uv run python -m pytest -m "not local_pg"` for quick validation when
-  database access is unknown.
-- Use `uv run python -m pytest -m local_pg` only when a local PostgreSQL
-  database is expected to be available.
-- If a `local_pg` test skips because the database or a required table is
-  missing, that is expected behavior and should not be treated as a code
-  failure.
-- Some local integration tests depend on known source tables with expected
-  schemas and types, including `crsp.msf_v2`.
-- When adding new local integration tests, prefer the existing fixtures in
-  `tests/conftest.py` and gate table-specific tests with
-  `require_source_table(...)`.
-
-You can override connection settings with:
+You can override the source and destination independently.
 
 ```bash
 export DB2PQ_TEST_SRC_PGUSER=...
@@ -94,6 +87,17 @@ export DB2PQ_TEST_DST_PGHOST=...
 export DB2PQ_TEST_DST_PGPORT=...
 export DB2PQ_TEST_DST_DB=...
 ```
+
+### Notes for agents
+
+Use the offline suite for routine checks. Opt in to integration tests when
+the relevant database is available. Tests using the PostgreSQL fixtures in
+`tests/conftest.py` automatically receive the `local_pg` marker. Use
+`require_source_table(...)` for tests that depend on existing tables.
+These also receive the `local_data` marker. Mark live WRDS tests with
+`@pytest.mark.wrds` and use a temporary data directory.
+
+## Documentation
 
 Build the documentation site with:
 

@@ -684,7 +684,11 @@ def test_pg_update_pq_writes_local_table_to_parquet(pg_test_config, src_pg_conn,
         with src_pg_conn.cursor() as cur:
             cur.execute(f'CREATE TABLE "{schema}"."{table}" (id integer, name text)')
             cur.execute(f'INSERT INTO "{schema}"."{table}" VALUES (1, %s), (2, %s)', ("a", "b"))
-            cur.execute(f'COMMENT ON TABLE "{schema}"."{table}" IS %s', (comment,))
+            cur.execute(
+                psycopg.sql.SQL("COMMENT ON TABLE {} IS {}").format(
+                    psycopg.sql.Identifier(schema, table), psycopg.sql.Literal(comment)
+                )
+            )
         src_pg_conn.commit()
 
         pq_file = pg_update_pq(
@@ -740,6 +744,8 @@ def test_wrds_update_pg_normalizes_arrow_style_col_types(
 
     import db2pq.postgres.update as update_mod
 
+    monkeypatch.setattr("db2pq.credentials.ensure_wrds_access", lambda wrds_id=None: pg_test_config["user"])
+    monkeypatch.setattr("db2pq.postgres.comments.get_wrds_conn", lambda wrds_id=None: psycopg.connect(src_uri))
     monkeypatch.setattr(update_mod, "get_wrds_uri", lambda wrds_id=None: src_uri)
     monkeypatch.setattr(update_mod, "get_wrds_conn", lambda wrds_id=None: psycopg.connect(src_uri))
 

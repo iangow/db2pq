@@ -8,6 +8,7 @@ import psycopg
 import pytest
 
 from db2pq import close_adbc_cached
+from db2pq.postgres.wrds import _load_dotenv
 
 
 def _pg_setting(name: str, default: str) -> str:
@@ -22,15 +23,46 @@ _LOCAL_PG_FIXTURES = {
 }
 
 
+def pytest_addoption(parser):
+    group = parser.getgroup("db2pq")
+    group.addoption(
+        "--run-pg", action="store_true", help="Include self-contained PostgreSQL tests"
+    )
+    group.addoption(
+        "--run-pg-data", action="store_true", help="Include tests using preloaded PostgreSQL tables"
+    )
+    group.addoption("--run-wrds", action="store_true", help="Include read-only live WRDS tests")
+
+
 def pytest_collection_modifyitems(config, items):
-    marker = pytest.mark.local_pg
+    selected, deselected = [], []
     for item in items:
         if _LOCAL_PG_FIXTURES.intersection(item.fixturenames):
-            item.add_marker(marker)
+            item.add_marker(pytest.mark.local_pg)
+        if "require_source_table" in item.fixturenames:
+            item.add_marker(pytest.mark.local_data)
+
+        required = []
+        if item.get_closest_marker("wrds"):
+            required.append("--run-wrds")
+        if item.get_closest_marker("local_data"):
+            required.append("--run-pg-data")
+        elif item.get_closest_marker("local_pg"):
+            required.append("--run-pg")
+
+        if all(config.getoption(flag) for flag in required):
+            selected.append(item)
+        else:
+            deselected.append(item)
+
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+        items[:] = selected
 
 
 @pytest.fixture(scope="session")
 def pg_test_config() -> dict[str, str | int]:
+    _load_dotenv()
     default_user = os.getenv("PGUSER") or getpass.getuser()
     default_host = os.getenv("PGHOST") or "localhost"
     default_port = os.getenv("PGPORT") or "5432"
@@ -40,8 +72,9 @@ def pg_test_config() -> dict[str, str | int]:
     dst_user = _pg_setting("DB2PQ_TEST_DST_PGUSER", _pg_setting("DB2PQ_TEST_PGUSER", src_user))
     dst_host = _pg_setting("DB2PQ_TEST_DST_PGHOST", _pg_setting("DB2PQ_TEST_PGHOST", src_host))
     dst_port = int(_pg_setting("DB2PQ_TEST_DST_PGPORT", _pg_setting("DB2PQ_TEST_PGPORT", str(src_port))))
-    src_db = _pg_setting("DB2PQ_TEST_SRC_DB", "iangow")
-    dst_db = _pg_setting("DB2PQ_TEST_DST_DB", "test")
+    database = _pg_setting("DB2PQ_TEST_DB", "test")
+    src_db = _pg_setting("DB2PQ_TEST_SRC_DB", database)
+    dst_db = _pg_setting("DB2PQ_TEST_DST_DB", database)
     return {
         "user": src_user,
         "host": src_host,

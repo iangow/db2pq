@@ -49,5 +49,7 @@ ibis-framework = "ibis"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-  "local_pg: integration tests that require a locally accessible PostgreSQL database with expected source tables",
+  "local_pg: integration tests using local PostgreSQL",
+  "local_data: local PostgreSQL tests that also require preloaded source tables",
+  "wrds: read-only tests against the live WRDS service (requires --run-wrds)",
 ]
