@@ -38,6 +38,7 @@ release = [
 [project.urls]
 Homepage = "https://github.com/iangow/db2pq/"
 Documentation = "https://iangow.github.io/db2pq/"
+"Agent guide" = "https://iangow.github.io/db2pq/llms.txt"
 Repository = "https://github.com/iangow/db2pq/"
 Issues = "https://github.com/iangow/db2pq/issues"
 
@@ -46,6 +47,9 @@ db2pq = "db2pq._cli:main"
 
 [tool.setuptools.packages.find]
 include = ["db2pq", "db2pq.*"]
+
+[tool.setuptools.package-data]
+db2pq = ["llms.txt"]
 
 [tool.deptry.package_module_name_map]
 ibis-framework = "ibis"

@@ -25,6 +25,7 @@ dist/
 docs/.quarto/
 docs/.gitignore
 docs/_site/
+docs/llms.txt
 docs/objects.json
 docs/reference/
 

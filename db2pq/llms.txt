@@ -1,10 +1,10 @@
 # db2pq
 
-> db2pq 0.4.0 exports PostgreSQL and WRDS tables to Parquet and checks local files. Use the CLI for routine tasks and Python for custom queries.
+> db2pq exports PostgreSQL and WRDS tables to Parquet and checks local files. Use the CLI for routine tasks and Python for custom queries.
 
 ## Start offline
 
-Run from the user's project directory. Use `uv run db2pq` in a uv project or `python -m db2pq` with the intended interpreter.
+Run from the user's project directory. Use `uv run db2pq` in a uv project or `python -m db2pq` with the intended interpreter. From 0.4.1, `db2pq guide` prints the guide for the installed version.
 
 ```bash
 db2pq --version

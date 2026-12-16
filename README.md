@@ -4,7 +4,7 @@
 It is designed for both general PostgreSQL sources and the WRDS PostgreSQL service.
 
 See the [command-line guide](https://iangow.github.io/db2pq/cli.html)
-or the [plain-text guide for agents](https://iangow.github.io/db2pq/llms.txt).
+or read the [agent guide](https://iangow.github.io/db2pq/llms.txt) offline with `db2pq guide`.
 
 If you are contributing to the project, see `CONTRIBUTING.md` for the
 recommended local development workflow.

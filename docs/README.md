@@ -68,7 +68,8 @@ uv run --extra docs quarto preview docs --no-execute
 
 - `docs/index.qmd`: site landing page
 - [Command-line guide](cli.qmd)
-- [Plain-text guide for agents](llms.txt)
+- [Plain-text guide for agents](../db2pq/llms.txt) shipped with the package.
+  Quarto copies it to `docs/llms.txt` before rendering.
 - `docs/authentication.qmd`: WRDS authentication and credential-handling guide
 - `docs/data-management.qmd`: adapted research data-management guide
 - `docs/using-parquet-with-polars.qmd`: downstream analysis guide for repository users

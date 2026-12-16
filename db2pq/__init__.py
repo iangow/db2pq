@@ -1,3 +1,8 @@
+"""Export PostgreSQL and WRDS data to Parquet.
+
+Run `python -m db2pq guide` for the offline agent guide (llms.txt).
+"""
+
 name = "db2pq"
 __version__ = "0.4.0"
 

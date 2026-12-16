@@ -54,6 +54,7 @@ def _doctor(args):
         problems.append("No matching WRDS entry in the PostgreSQL password file.")
 
     if args.json:
+        info["agent_guide"] = args.agent_guide
         print(json.dumps({**info, "problems": problems}, indent=2))
     else:
         for name, value in info.items():
@@ -102,6 +103,17 @@ def _check(args):
     return 0 if result["ok"] else 1
 
 
+def _guide(args):
+    from importlib.resources import files
+
+    guide = files("db2pq").joinpath("llms.txt").read_text(encoding="utf-8")
+    if args.json:
+        print(json.dumps({"guide": guide}))
+    else:
+        sys.stdout.write(guide)
+    return 0
+
+
 def _parser(prog, as_json):
     common = argparse.ArgumentParser(add_help=False, argument_default=argparse.SUPPRESS)
     common.add_argument("--data-dir", help="Override DATA_DIR for this command.")
@@ -115,7 +127,7 @@ def _parser(prog, as_json):
     commands = parser.add_subparsers(required=True, dest="command")
     options = dict(parents=[common], allow_abbrev=False)
     doctor = commands.add_parser("doctor", help="Show settings and WRDS credential availability.", **options)
-    doctor.set_defaults(run=_doctor)
+    doctor.set_defaults(run=_doctor, agent_guide=f"{prog} guide")
     inventory = commands.add_parser(
         "inventory", aliases=["status"], help="List local Parquet files and metadata.", **options
     )
@@ -127,6 +139,11 @@ def _parser(prog, as_json):
     check.add_argument("tables", metavar="schema.table", nargs="+", help="Required local tables.")
     check.set_defaults(run=_check)
     add_update_command(commands, options)
+    guide = commands.add_parser(
+        "guide", help="Show the offline agent guide (llms.txt).", allow_abbrev=False
+    )
+    guide.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="Print JSON.")
+    guide.set_defaults(run=_guide)
     return parser
 
 

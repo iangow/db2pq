@@ -1,6 +1,7 @@
 """Exercise both CLI entry points without a database or user credentials."""
 import json
 import secrets
+from importlib import resources
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -19,9 +20,31 @@ def test_entry_points(run_cli, console):
     }
     help_text = run_cli("--help", console=console)
     assert help_text.returncode == 0
-    for name in ("doctor", "inventory", "check", "update", "--json", "--data-dir"):
+    for name in ("doctor", "inventory", "check", "update", "guide", "llms.txt",
+                 "--json", "--data-dir"):
         assert name in help_text.stdout
     assert "save-wrds-password" not in help_text.stdout
+
+
+@pytest.mark.parametrize("console, command", [(True, "db2pq"), (False, "python -m db2pq")])
+def test_offline_guide_is_discoverable_and_opt_in(run_cli, tmp_path, console, command):
+    before = set(tmp_path.iterdir())
+    doctor = run_cli("doctor", "--json", console=console)
+    assert json.loads(doctor.stdout)["agent_guide"] == f"{command} guide"
+    text = run_cli("doctor", console=console)
+    assert text.returncode == 0 and not text.stderr
+    assert "agent_guide:" not in text.stdout and "llms.txt" not in text.stdout
+
+    guide = resources.files("db2pq").joinpath("llms.txt").read_text(encoding="utf-8")
+    assert "db2pq update crsp.msf --dry-run" in guide
+    result = run_cli("guide", console=console, env={"DB2PQ_ENGINE": "invalid"})
+    assert result.returncode == 0 and not result.stderr
+    assert result.stdout == guide
+    for args in (["guide", "--json"], ["--json", "guide"]):
+        report = run_cli(*args, console=console)
+        assert report.returncode == 0 and not report.stderr
+        assert json.loads(report.stdout) == {"guide": guide}
+    assert set(tmp_path.iterdir()) == before
 
 
 def test_doctor_reports_fallback_without_creating_files(run_cli, tmp_path):

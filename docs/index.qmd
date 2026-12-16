@@ -17,8 +17,6 @@ The original focus was on data from the PostgreSQL database offered by Wharton R
 :::
 :::
 
-For coding agents, see the [plain-text guide](llms.txt) to checking inputs and updating files.
-
 ::: {.hero}
 ## Working with WRDS data
 
@@ -46,3 +44,5 @@ Parquet repository or copy PostgreSQL tables into another PostgreSQL database.
 [Parquet to PostgreSQL](pq-to-pg.qmd)
 :::
 :::
+
+[Plain-text guide for coding agents](llms.txt)

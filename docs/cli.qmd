@@ -146,5 +146,6 @@ db2pq update crsp.msf crsp.msi --archive
 db2pq check crsp.msf crsp.msi --json
 ```
 
-For instructions you can supply to a coding agent, see the
-[plain-text guide](llms.txt).
+From version 0.4.1, `db2pq guide` prints the [plain-text guide for
+coding agents](llms.txt) bundled with your installation. It works offline.
+The `agent_guide` field in `db2pq doctor --json` gives the command to run.
