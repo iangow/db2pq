@@ -31,6 +31,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Read file-level `last_modified` metadata written by Polars as well as
   metadata embedded in the Arrow schema.
 
+### Fixed
+
+- Corrected `db2pq.__version__`, which still reported `0.2.10` in release
+  `0.3.0`.
+
 ## [0.3.0] - 2026-04-09
 
 ### Added

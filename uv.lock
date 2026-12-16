@@ -1086,7 +1086,7 @@ wheels = [
 
 [[package]]
 name = "db2pq"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "adbc-driver-postgresql", version = "1.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },

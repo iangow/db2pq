@@ -1,5 +1,5 @@
 name = "db2pq"
-__version__ = "0.2.10"
+__version__ = "0.4.0"
 
 from importlib import import_module
 

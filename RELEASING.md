@@ -2,6 +2,11 @@
 
 This checklist keeps package version, git tags, and GitHub releases aligned.
 
+To backfill a GitHub release for a version already on PyPI, reuse its tag.
+If the tag is missing, verify the historical release commit against the
+PyPI distribution, then create and push an annotated tag on that commit.
+Follow only steps 4 and 6 below.
+
 ## 1) Prepare release content
 
 1. Ensure `README.md` and docs are up to date.
@@ -19,7 +24,14 @@ Edit `pyproject.toml`:
 version = "X.Y.Z"
 ```
 
-Commit the version bump and changelog updates.
+Set `__version__` in `db2pq/__init__.py` to the same value and verify it
+before tagging.
+
+```bash
+uv run --extra dev python -m pytest tests/test_version.py
+```
+
+Commit both version changes, the updated `uv.lock`, and the changelog.
 
 ## 3) Tag
 
@@ -33,20 +45,23 @@ git push origin main
 git push origin X.Y.Z
 ```
 
-## 4) Create GitHub release
+## 4) Prepare the GitHub release
 
-If GitHub CLI (`gh`) is installed and authenticated:
+Check [GitHub Releases](https://github.com/iangow/db2pq/releases) for an
+existing release or draft for `X.Y.Z`. Reuse any existing draft. For a new
+draft, save the matching `CHANGELOG.md` section in a temporary file and
+pass its path to the GitHub CLI.
 
 ```bash
 gh release create X.Y.Z \
+  --verify-tag \
   --draft \
-  --title "db2pq vX.Y.Z"
+  --title "db2pq vX.Y.Z" \
+  --notes-file /path/to/release-notes.md
 ```
 
-Or create the release manually at:
-`https://github.com/iangow/db2pq/releases/new`
-
-Use the matching `CHANGELOG.md` version section as the release notes body.
+Alternatively, [create a draft on GitHub](https://github.com/iangow/db2pq/releases/new)
+using the existing tag and the same notes.
 
 ## 5) Publish to PyPI (if needed)
 
@@ -65,11 +80,28 @@ python -m build --no-isolation
 Upload:
 
 ```bash
-python -m twine upload dist/X.Y.Z.tar.gz dist/X.Y.Z-py3-none-any.whl
+python -m twine upload dist/db2pq-X.Y.Z.tar.gz dist/db2pq-X.Y.Z-py3-none-any.whl
 ```
 
-## 6) Post-release
+## 6) Publish and verify the GitHub release
+
+Review the draft against `CHANGELOG.md` before publishing. If a newer
+release is already public, add `--latest=false` to `gh release edit`.
+
+```bash
+gh release edit X.Y.Z --draft=false
+gh release view X.Y.Z --json tagName,isDraft,publishedAt,url
+```
+
+Confirm that `tagName` matches the version, `isDraft` is `false` and
+`publishedAt` is set. Check that the release appears on the
+[public releases page](https://github.com/iangow/db2pq/releases).
+
+## 7) Post-release
 
 - Verify install of the released version from PyPI.
+- Publish the documentation from the release commit with
+  `./scripts/publish-docs.sh`. Check the [live site](https://iangow.github.io/db2pq/)
+  and confirm that the API reference and examples match the released package.
 - Add a new `Unreleased` section if needed.
 - Bump to the next development version when you are ready.
