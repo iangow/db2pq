@@ -68,6 +68,44 @@ performance, connection behavior, memory use, and output characteristics.
   Small-row-count WRDS benchmark used to show the fixed startup cost of the
   Python ADBC connection path compared with DuckDB.
 
+- `wrds_polars_scan.py` compares Polars PostgreSQL scans of `ff.factors_monthly`
+  and a filtered SQL query against the same rows from a DuckDB export.
+  It checks values, reports type differences and verifies the Parquet
+  metadata in a temporary directory. Timings cover scan creation through
+  `sink_parquet()`, including connection setup and writing the file.
+  This small example measures startup costs more than throughput.
+
+  With WRDS credentials configured, run the probe from the repository root.
+  The [Polars scan API](https://docs.pola.rs/api/python/stable/reference/api/polars.scan_database.html)
+  is experimental. These dependencies are confined to the probe.
+
+  ```bash
+  uv run --isolated --python 3.11 --with polars==2.2.0 --with polars-database==0.1.2 python -m benchmarks.wrds_polars_scan
+  ```
+
+- [`wrds_sql_comparison.py`](wrds_sql_comparison.py) runs identical SQL against `ff.factors_daily`
+  and a 250,000-row subset of `crsp.dsf`. It compares both engines in
+  `wrds_sql_to_pq()` with Polars `scan_database().sink_parquet()` using
+  psycopg or the same PostgreSQL ADBC library as db2pq.
+  The script needs WRDS access to both tables and runs on macOS or Linux.
+  See the [WRDS and local results](wrds_sql_comparison.md) for timings,
+  memory use and differences in how the drivers handle decimals.
+
+  ```bash
+  uv run --isolated --python 3.11 --with polars==2.2.0 --with polars-database==0.1.2 python -m benchmarks.wrds_sql_comparison
+  ```
+
+  The two trials run in opposite order, with a fresh process for each
+  export. To measure repeated calls in one process per method, use
+  `compare(cases=("daily",), trials=1, calls=2)` from the module.
+  Timing includes connection setup, query execution, transfer and Snappy
+  Parquet output with a 100,000-row group target. Peak RSS in MiB covers
+  the export process over its lifetime. A separate process checks every
+  value against a psycopg query and reports the Arrow types. For PostgreSQL
+  decimals, it compares the decimal spelling of floats and strings to the
+  original value. This can reveal changes in scale or precision through
+  the reported types even when the values compare equal.
+
 ## Notes
 
 - Most scripts assume a local PostgreSQL database named `iangow`.
