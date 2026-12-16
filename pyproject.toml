@@ -40,6 +40,9 @@ Homepage = "https://github.com/iangow/db2pq/"
 Repository = "https://github.com/iangow/db2pq/"
 Issues = "https://github.com/iangow/db2pq/issues"
 
+[project.scripts]
+db2pq = "db2pq._cli:main"
+
 [tool.setuptools]
 packages = { find = {} }
 

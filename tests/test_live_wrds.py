@@ -10,7 +10,7 @@ pytestmark = pytest.mark.wrds
 
 
 @noninteractive_mode()
-def test_wrds_catalog_export(data_dir):
+def test_wrds_catalog_export(data_dir, inspect_export):
     # PostgreSQL's type catalog is small and independent of the user's subscriptions.
     result = wrds_update_pq(
         "pg_type",
@@ -27,3 +27,5 @@ def test_wrds_catalog_export(data_dir):
     path = data_dir / "pg_catalog" / "sample_types.parquet"
     assert result == UpdateResult("written", str(path))
     assert sorted(pq.read_table(path)["typname"].to_pylist()) == ["int4", "text"]
+    row = inspect_export("pg_catalog", "sample_types")
+    assert (row["n_rows"], row["n_columns"]) == (2, 1)

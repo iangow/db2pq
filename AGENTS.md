@@ -9,6 +9,10 @@ out of code, logs and messages.
 
 ## Local data
 
+- From the shell, use `db2pq doctor --json`, `db2pq inventory --schema crsp`
+  and `db2pq check crsp.dsf comp.funda --json`. These commands work
+  offline. A matching password file entry does not verify WRDS access.
+  `check` exits with `1` for missing or unreadable inputs and `2` for errors.
 - Check `db2pq.inventory.data_dir_info()` before writing. When `source`
   is `"cwd"`, the default destination is the working directory.
 - Use `db2pq.pq_check(["crsp.dsf", "comp.funda"])` to check required files

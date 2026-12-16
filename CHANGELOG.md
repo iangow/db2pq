@@ -9,11 +9,14 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- Added read-only `doctor`, `inventory` (also `status`) and `check` commands
+  to `db2pq` and `python -m db2pq`, with `--json` for scripts
+  ([#12](https://github.com/iangow/db2pq/issues/12)).
 - Added `pq_inventory()` and `pq_check()` for inspecting Parquet metadata
   and checking required inputs with plain Python dictionaries.
 - Added `DB2PQ_NONINTERACTIVE=1` for unattended runs and
   `PromptUnavailableError` for credential prompts that reach end of input.
-  These changes and the inventory helpers build on Bryce Wang's
+  The CLI, inventory helpers and unattended mode build on Bryce Wang's
   [pull request #10](https://github.com/iangow/db2pq/pull/10).
 - Added `pq_last_modified(..., as_records=True)` for summaries without pandas.
 

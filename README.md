@@ -98,7 +98,40 @@ project leaves it unset. A missing WRDS username or password raises a
 `ValueError` before the download starts. Run once with prompts enabled
 to save your password.
 
-## Inspect local files
+## Inspect local files from the command line
+
+Use `db2pq` or `python -m db2pq` to inspect your setup and the files
+available for an analysis. These commands run locally, never prompt for
+credentials and do not modify the files.
+
+```bash
+db2pq --version
+db2pq doctor
+db2pq inventory --schema crsp
+db2pq check crsp.dsf comp.funda --json
+```
+
+- `doctor` reports the data directory, engine and prompt settings and whether
+  WRDS credentials are configured. It does not test a login.
+- `inventory` (also called `status`) lists active Parquet files. Omit
+  `--schema` to include all schemas.
+- `check` groups the requested files into `present`, `missing` and
+  `unreadable`. A readable footer does not establish completeness or freshness.
+
+All three commands accept `--data-dir PATH` to override `DATA_DIR` and
+`--json` for machine-readable output.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | The report ran successfully, including any warnings from `doctor`, or all required files passed `check`. |
+| `1` | At least one file requested by `check` was missing or unreadable. |
+| `2` | Invalid arguments or a configuration error prevented the command from running. |
+
+Reports go to standard output, including a failed check. Errors with exit
+code `2` go to standard error, as a JSON object with an `error` field
+when `--json` is set.
+
+## Inspect local files from Python
 
 ```python
 from db2pq import pq_check, pq_inventory

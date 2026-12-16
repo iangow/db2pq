@@ -55,7 +55,9 @@ def _set_comment(conn, table, comment):
 
 
 @pytest.mark.parametrize("engine", ["duckdb", "adbc"])
-def test_postgres_parquet_postgres(src_pg_conn, pg_test_config, source_table, data_dir, engine):
+def test_postgres_parquet_postgres(
+    src_pg_conn, pg_test_config, source_table, data_dir, engine, inspect_export
+):
     _set_comment(src_pg_conn, source_table, COMMENT)
     options = dict(
         user=pg_test_config["src_user"],
@@ -70,6 +72,9 @@ def test_postgres_parquet_postgres(src_pg_conn, pg_test_config, source_table, da
     table = pq.read_table(path).sort_by("id")
     assert table.column_names == ["id", "label", "amount", "day", "observed_at", "flag"]
     assert [tuple(row.values()) for row in table.to_pylist()] == ROWS
+    row = inspect_export("public", source_table)
+    assert (row["n_rows"], row["n_columns"]) == table.shape
+    assert row["last_modified"] == COMMENT
 
     copy = source_table + "_copy"
     assert pq_to_pg(source_table, "public", alt_table_name=copy, create_roles=False, **options)

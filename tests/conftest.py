@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import getpass
+import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 
 import psycopg
 import pytest
@@ -116,6 +120,47 @@ def dst_pg_conn(pg_test_config):
 @pytest.fixture
 def data_dir(tmp_path: Path) -> Path:
     return tmp_path / "data"
+
+
+@pytest.fixture
+def run_cli(tmp_path):
+    """Run the installed CLI with closed stdin and isolated settings."""
+    (tmp_path / ".env").touch()
+    cli_env = {
+        "HOME": str(tmp_path),
+        "PGPASSFILE": str(tmp_path / "pgpass"),
+        "DB2PQ_NONINTERACTIVE": "1",
+        "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""),
+    }
+    if "SYSTEMROOT" in os.environ:
+        cli_env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
+
+    def run(*args, env=None, console=False):
+        command = ["db2pq"] if console else [sys.executable, "-m", "db2pq"]
+        return subprocess.run(
+            [*command, *args], cwd=tmp_path, env={**cli_env, **(env or {})},
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15,
+        )
+
+    return run
+
+
+@pytest.fixture
+def inspect_export(run_cli, data_dir):
+    """Cross-check both CLI views of a file produced by a database test."""
+    def inspect(schema, table):
+        name = f"{schema}.{table}"
+        listing = run_cli("inventory", "--schema", schema, "--data-dir", data_dir, "--json")
+        check = run_cli("check", name, "--data-dir", data_dir, "--json")
+        assert listing.returncode == check.returncode == 0
+        result = json.loads(check.stdout)
+        assert result["ok"] and result["present"] == [name]
+        row, = result["tables"]
+        assert row in json.loads(listing.stdout)["tables"]
+        assert Path(row["path"]) == data_dir / schema / f"{table}.parquet"
+        return row
+
+    return inspect
 
 
 @pytest.fixture(autouse=True)

@@ -600,7 +600,9 @@ def test_estimate_arrow_batch_size_keeps_narrow_tables_large():
     assert batch_size == 100_000
 
 
-def test_db_to_pq_duckdb_local_small_table(pg_test_config, data_dir, require_source_table):
+def test_db_to_pq_duckdb_local_small_table(
+    pg_test_config, data_dir, require_source_table, inspect_export
+):
     require_source_table("comp", "company")
 
     pq_file = db_to_pq(
@@ -619,9 +621,13 @@ def test_db_to_pq_duckdb_local_small_table(pg_test_config, data_dir, require_sou
 
     meta = pq.read_metadata(pq_file)
     assert meta.num_rows == 250
+    row = inspect_export("comp", "company_duckdb_test")
+    assert row["n_rows"] == meta.num_rows
 
 
-def test_db_to_pq_adbc_local_small_table(pg_test_config, data_dir, require_source_table):
+def test_db_to_pq_adbc_local_small_table(
+    pg_test_config, data_dir, require_source_table, inspect_export
+):
     require_source_table("crsp", "dsi")
 
     pq_file = db_to_pq(
@@ -643,6 +649,8 @@ def test_db_to_pq_adbc_local_small_table(pg_test_config, data_dir, require_sourc
 
     meta = pq.read_metadata(pq_file)
     assert meta.num_rows == 500
+    row = inspect_export("crsp", "dsi_adbc_test")
+    assert row["n_rows"] == meta.num_rows
 
 
 def test_db_to_pq_adbc_preserves_timestamp_column(

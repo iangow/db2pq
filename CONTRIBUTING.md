@@ -36,7 +36,8 @@ uv pip install -e ".[dev]"
 ## Testing
 
 The default suite runs offline, including simulated responses for all five
-outcomes of `wrds_update_pq()`.
+outcomes of `wrds_update_pq()`. The command-line tests run both `db2pq`
+and `python -m db2pq` with closed standard input and isolated settings.
 
 ```bash
 uv run --extra dev python -m pytest
@@ -68,6 +69,10 @@ and writes to a temporary directory. It uses the configured WRDS account
 without prompting. Check the project's `.env` before running live tests.
 Its `WRDS_ID` or `WRDS_USER` takes precedence over an exported username.
 A missing credential or failed login fails the requested live test.
+
+All three integration groups run `db2pq inventory` and `db2pq check`
+against temporary files from the existing exports. These checks add no
+database queries.
 
 ### Local database configuration
 
