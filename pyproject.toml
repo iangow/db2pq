@@ -44,8 +44,8 @@ Issues = "https://github.com/iangow/db2pq/issues"
 [project.scripts]
 db2pq = "db2pq._cli:main"
 
-[tool.setuptools]
-packages = { find = {} }
+[tool.setuptools.packages.find]
+include = ["db2pq", "db2pq.*"]
 
 [tool.deptry.package_module_name_map]
 ibis-framework = "ibis"

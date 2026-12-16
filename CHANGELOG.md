@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Added
 
 - Added a [command-line guide](https://iangow.github.io/db2pq/cli.html)
@@ -30,7 +32,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 - **Breaking change.** `wrds_update_pq()` now returns an `UpdateResult`.
   Use `result.status` to distinguish the five outcomes and `result.path`
-  to get the previous path or `None` ([#13](https://github.com/iangow/db2pq/issues/13)).
+  to get the written file path or `None` ([#13](https://github.com/iangow/db2pq/issues/13)).
 - Moved Ibis and its pandas dependency to the `ibis` extra. Install
   `db2pq[ibis]` to work with Ibis expressions. Multi-file summaries from
   `pq_last_modified()` retain their pandas output when pandas is available
@@ -48,7 +50,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Apply inferred numeric types only to selected columns. Accept type aliases
   such as `float64` in DuckDB exports.
 - Corrected `db2pq.__version__`, which still reported `0.2.10` in release
-  `0.3.0`.
+  `0.3.0` ([#14](https://github.com/iangow/db2pq/issues/14)).
 
 ## [0.3.0] - 2026-04-09
 
@@ -230,7 +232,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Added WRDS SSH setup documentation for SAS-based metadata workflows.
 - Improved API and output layout documentation.
 
-[Unreleased]: https://github.com/iangow/db2pq/compare/0.2.9...HEAD
+[Unreleased]: https://github.com/iangow/db2pq/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/iangow/db2pq/releases/tag/0.4.0
 [0.2.9]: https://github.com/iangow/db2pq/releases/tag/0.2.9
 [0.2.8]: https://github.com/iangow/db2pq/releases/tag/0.2.8
 [0.2.7]: https://github.com/iangow/db2pq/releases/tag/0.2.7
