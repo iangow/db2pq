@@ -7,12 +7,17 @@ import sys
 import pytest
 
 from db2pq.credentials import (
+    PromptUnavailableError,
     ensure_pg_access,
     ensure_wrds_access,
     ensure_wrds_credentials,
     ensure_wrds_id,
     find_pgpass_entry,
     has_pgpass_password,
+    is_interactive,
+    prompt_for_password,
+    prompt_for_wrds_username,
+    prompt_yes_no,
     resolve_connection_target,
     save_password,
 )
@@ -20,6 +25,7 @@ from db2pq.credentials import (
 
 @pytest.fixture(autouse=True)
 def _disable_dotenv(monkeypatch):
+    monkeypatch.delenv("DB2PQ_NONINTERACTIVE", raising=False)
     monkeypatch.setattr("db2pq.credentials._load_dotenv", lambda: None)
     monkeypatch.setattr("db2pq.postgres.wrds._load_dotenv", lambda: None)
 
@@ -294,3 +300,65 @@ def test_find_pgpass_entry_rejects_insecure_permissions(monkeypatch, tmp_path):
             "postgresql://alice@wrds-pgdata.wharton.upenn.edu:9737/wrds",
             passfile=str(pgpass),
         )
+
+
+def test_noninteractive_env_disables_prompts(monkeypatch, tmp_path):
+    monkeypatch.setenv("DB2PQ_NONINTERACTIVE", "1")
+    monkeypatch.delenv("WRDS_ID", raising=False)
+    monkeypatch.delenv("WRDS_USER", raising=False)
+    monkeypatch.setenv("PGPASSFILE", str(tmp_path / "pgpass"))
+    monkeypatch.setenv("WRDS_PASSWORD", "unused")
+
+    def fail(*args, **kwargs):
+        pytest.fail("unexpected prompt or connection")
+
+    monkeypatch.setattr("builtins.input", fail)
+    monkeypatch.setattr("getpass.getpass", fail)
+    monkeypatch.setattr("psycopg.connect", fail)
+    assert not is_interactive()
+    assert is_interactive(True)
+    with pytest.raises(ValueError, match="WRDS_ID"):
+        ensure_wrds_id()
+    with pytest.raises(ValueError, match="Pass a password"):
+        save_password()
+    monkeypatch.setenv("WRDS_ID", "alice")
+    with pytest.raises(ValueError) as error:
+        ensure_wrds_credentials()
+    assert str(error.value) == (
+        "No WRDS password found in .pgpass. Run once interactively to save your password."
+    )
+    assert not (tmp_path / "pgpass").exists()
+
+
+@pytest.mark.parametrize("value", ["", "0", "FALSE", " no ", "off"])
+def test_interactive_overrides(monkeypatch, value):
+    monkeypatch.setenv("DB2PQ_NONINTERACTIVE", value)
+    assert is_interactive()
+    assert not is_interactive(False)
+
+
+def test_noninteractive_postgres_auth_failure(monkeypatch, tmp_path):
+    monkeypatch.setenv("DB2PQ_NONINTERACTIVE", "1")
+    monkeypatch.setenv("PGPASSFILE", str(tmp_path / "pgpass"))
+
+    def rejected(target):
+        raise RuntimeError("password authentication failed")
+
+    monkeypatch.setattr("db2pq.credentials._probe_connection", rejected)
+    with pytest.raises(ValueError, match="PostgreSQL authentication failed"):
+        ensure_pg_access()
+    assert not (tmp_path / "pgpass").exists()
+
+
+def test_closed_stdin_raises_a_named_error(monkeypatch):
+    def eof(*args, **kwargs):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", eof)
+    monkeypatch.setattr("getpass.getpass", eof)
+    with pytest.raises(PromptUnavailableError, match="WRDS_ID"):
+        prompt_for_wrds_username()
+    with pytest.raises(PromptUnavailableError, match="password"):
+        prompt_for_password()
+    with pytest.raises(PromptUnavailableError, match="DB2PQ_NONINTERACTIVE"):
+        prompt_yes_no("Save?")

@@ -82,6 +82,7 @@ WRDS + output defaults:
 - `WRDS_USER`: accepted as a synonym for `WRDS_ID` for compatibility with Tidy Finance-style setups
 - `WRDS_PASSWORD`: if present and no WRDS `.pgpass` entry exists, `db2pq` can offer to save it to `.pgpass`
 - `DATA_DIR`: base directory where Parquet files are written
+- `DB2PQ_NONINTERACTIVE`: set to `1` to disable credential prompts
 
 Example shell setup:
 
@@ -97,6 +98,11 @@ not yet stored in `~/.pgpass` (or `PGPASSFILE`), `db2pq` will prompt for it
 securely and save it for future connections. For compatibility with the Tidy
 Finance Python setup, `db2pq` also recognizes `WRDS_USER` and can offer to
 copy `WRDS_PASSWORD` into `.pgpass`.
+
+For unattended runs, set `DB2PQ_NONINTERACTIVE=1` in the environment or in
+the project's `.env`. A missing WRDS username or password raises a
+`ValueError` before the download starts. Run once with prompts enabled
+to save your password.
 
 ## WRDS SSH setup (for SAS-based metadata)
 

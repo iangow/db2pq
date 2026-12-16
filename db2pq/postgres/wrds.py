@@ -10,7 +10,8 @@ def _load_dotenv() -> None:
     except ImportError:
         return
     dotenv_path = find_dotenv(usecwd=True)
-    load_dotenv(dotenv_path or None)
+    if dotenv_path:
+        load_dotenv(dotenv_path)
 
 def resolve_wrds_id(wrds_id: str | None = None) -> str:
     _load_dotenv()

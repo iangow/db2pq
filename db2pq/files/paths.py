@@ -2,13 +2,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from ..postgres.wrds import _load_dotenv
 
-def _load_dotenv():
-    try:
-        from dotenv import load_dotenv
-    except ImportError:
-        return
-    load_dotenv()
 
 def resolve_data_dir(data_dir: str | Path | None = None) -> Path:
     if data_dir is None:

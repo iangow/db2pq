@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from unittest.mock import patch
+
+import pytest
+
 
 def test_wrds_pg_to_pq_bootstraps_wrds_access(monkeypatch):
     import db2pq.core as core
@@ -44,3 +48,23 @@ def test_wrds_pg_to_pq_returns_none_when_source_table_missing(monkeypatch, capsy
     assert core.wrds_pg_to_pq("mcti_corr", "crsp") is None
     out = capsys.readouterr().out
     assert "Table with name mcti_corr does not exist." in out
+
+
+@patch.dict("os.environ")
+def test_noninteractive_applies_on_first_call_from_dotenv(monkeypatch, tmp_path):
+    from db2pq import wrds_update_pq
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PGPASSFILE", str(tmp_path / "unused"))
+    monkeypatch.setenv("WRDS_PASSWORD", "")
+    (tmp_path / ".env").write_text("DB2PQ_NONINTERACTIVE=1\n", encoding="utf-8")
+
+    def fail(*args, **kwargs):
+        pytest.fail("unexpected prompt or connection")
+
+    monkeypatch.setattr("getpass.getpass", fail)
+    monkeypatch.setattr("psycopg.connect", fail)
+    monkeypatch.delenv("DB2PQ_NONINTERACTIVE", raising=False)
+    with pytest.raises(ValueError, match="No WRDS password"):
+        wrds_update_pq("dsi", "crsp", wrds_id="alice", data_dir=tmp_path)
+    assert not (tmp_path / "crsp").exists()

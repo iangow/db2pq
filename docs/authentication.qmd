@@ -67,6 +67,20 @@ WRDS_PASSWORD=your_wrds_password
 On first use, `db2pq` can move the password into `.pgpass`, after which you can
 remove `WRDS_PASSWORD` from the environment if you prefer.
 
+## Unattended runs
+
+Set `DB2PQ_NONINTERACTIVE=1` in your environment or project `.env` to
+disable credential prompts. If a WRDS download needs a missing username or
+password, it stops with a `ValueError` before opening a connection.
+For example, a missing password produces this message.
+
+> No WRDS password found in .pgpass. Run once interactively to save your password.
+
+Unset the flag or set it to `0` for interactive setup. The credential
+helpers also accept `interactive=True` or `interactive=False` to override
+the flag for one call. If prompts are enabled but standard input ends,
+`db2pq.credentials.PromptUnavailableError` explains how to proceed.
+
 ## Why `.pgpass` is preferred
 
 `.pgpass` is the native PostgreSQL mechanism, so it works consistently across:
@@ -92,6 +106,7 @@ lets you keep project-local configuration such as:
 - `PGDATABASE`
 - `PGPORT`
 - `DATA_DIR`
+- `DB2PQ_NONINTERACTIVE`
 
 This is especially useful when different projects point at different Parquet
 repositories or PostgreSQL destinations.

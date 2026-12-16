@@ -7,6 +7,18 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Added `DB2PQ_NONINTERACTIVE=1` for unattended runs and
+  `PromptUnavailableError` for credential prompts that reach end of input.
+  These changes build on Bryce Wang's
+  [pull request #10](https://github.com/iangow/db2pq/pull/10).
+
+### Changed
+
+- Read the calling project's `.env` before resolving the data directory or
+  deciding whether to prompt. An explicit `interactive` argument takes priority.
+
 ## [0.3.0] - 2026-04-09
 
 ### Added

@@ -242,6 +242,7 @@ def test_pg_update_pq_messages_when_comment_missing(monkeypatch, tmp_path, capsy
 
     called = False
 
+    monkeypatch.setattr("db2pq.credentials.ensure_pg_access", lambda **kwargs: None)
     monkeypatch.setattr("db2pq.postgres.comments.get_pg_comment", lambda **kwargs: None)
 
     def fake_db_to_pq(**kwargs):
@@ -270,6 +271,8 @@ def test_pg_update_pq_messages_when_comment_missing(monkeypatch, tmp_path, capsy
 
 def test_pq_update_pg_passes_parquet_comment_to_writer(monkeypatch, tmp_path):
     import db2pq.postgres.update as update_mod
+
+    monkeypatch.setattr(update_mod, "ensure_pg_access", lambda **kwargs: None)
 
     class DummyConn:
         def __enter__(self):
@@ -300,6 +303,8 @@ def test_pq_update_pg_passes_parquet_comment_to_writer(monkeypatch, tmp_path):
 
 def test_pq_update_pg_messages_when_metadata_missing(monkeypatch, tmp_path, capsys):
     import db2pq.postgres.update as update_mod
+
+    monkeypatch.setattr(update_mod, "ensure_pg_access", lambda **kwargs: None)
 
     class DummyConn:
         def __enter__(self):

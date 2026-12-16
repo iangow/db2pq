@@ -167,12 +167,54 @@ def has_pgpass_password(conninfo: str = "", **kwargs: str | None) -> bool:
     return find_pgpass_entry(conninfo, **kwargs).found
 
 
+_FALSEY = {"", "0", "false", "no", "off"}
+
+
+def is_interactive(interactive: bool | None = None) -> bool:
+    """Decide whether db2pq may prompt on stdin.
+
+    An explicit ``interactive`` argument wins. Otherwise prompts are allowed
+    unless the ``DB2PQ_NONINTERACTIVE`` environment variable is set to a
+    true value. Scripts, CI jobs and coding agents should set it, so that a
+    missing credential raises an error naming the fix instead of waiting on
+    a prompt that nobody will answer.
+    """
+    if interactive is not None:
+        return bool(interactive)
+    _load_dotenv()
+    flag = os.getenv("DB2PQ_NONINTERACTIVE", "").strip().lower()
+    return flag in _FALSEY
+
+
+class PromptUnavailableError(RuntimeError):
+    """A credential prompt was needed but stdin cannot answer it."""
+
+
+def _no_stdin(what: str, fix: str) -> PromptUnavailableError:
+    return PromptUnavailableError(
+        f"db2pq needed to prompt for {what}, but standard input is closed. {fix}"
+    )
+
+
 def prompt_for_password(prompt: str | None = None) -> str:
-    return getpass.getpass(prompt or "Enter PostgreSQL password: ")
+    try:
+        return getpass.getpass(prompt or "Enter PostgreSQL password: ")
+    except EOFError:
+        raise _no_stdin(
+            "a password",
+            "Run once interactively to save your password.",
+        ) from None
 
 
 def prompt_for_wrds_username(prompt: str | None = None) -> str:
-    username = input(prompt or "Enter your WRDS username: ").strip()
+    try:
+        username = input(prompt or "Enter your WRDS username: ").strip()
+    except EOFError:
+        raise _no_stdin(
+            "your WRDS username",
+            "Pass `wrds_id=...` or set `WRDS_ID` in the environment or in a "
+            "local `.env` file.",
+        ) from None
     if not username:
         raise ValueError("WRDS username is required to connect to WRDS.")
     return username
@@ -180,7 +222,13 @@ def prompt_for_wrds_username(prompt: str | None = None) -> str:
 
 def prompt_yes_no(prompt: str, *, default: bool = True) -> bool:
     suffix = "[Y/n]" if default else "[y/N]"
-    response = input(f"{prompt} {suffix} ").strip().lower()
+    try:
+        response = input(f"{prompt} {suffix} ").strip().lower()
+    except EOFError:
+        raise _no_stdin(
+            "a yes/no answer",
+            "Set `DB2PQ_NONINTERACTIVE=1` to skip prompts.",
+        ) from None
     if not response:
         return default
     if response in {"y", "yes"}:
@@ -193,13 +241,14 @@ def prompt_yes_no(prompt: str, *, default: bool = True) -> bool:
 def ensure_wrds_id(
     wrds_id: str | None = None,
     *,
-    interactive: bool = True,
+    interactive: bool | None = None,
 ) -> str:
+    interactive = is_interactive(interactive)
     try:
         return get_wrds_username(wrds_id)
     except ValueError:
         if not interactive:
-            raise
+            raise ValueError("WRDS username missing. Set WRDS_ID or pass wrds_id.") from None
         username = prompt_for_wrds_username(
             "WRDS username not found. Enter your WRDS username: "
         )
@@ -214,13 +263,19 @@ def ensure_wrds_id(
 def ensure_wrds_access(
     wrds_id: str | None = None,
     *,
-    interactive: bool = True,
+    interactive: bool | None = None,
 ) -> str:
+    interactive = is_interactive(interactive)
     username = ensure_wrds_id(wrds_id, interactive=interactive)
     conninfo = get_wrds_conninfo(username)
     if not has_pgpass_password(conninfo):
+        if not interactive:
+            raise ValueError(
+                "No WRDS password found in .pgpass. "
+                "Run once interactively to save your password."
+            )
         env_password = get_wrds_password()
-        if env_password and interactive:
+        if env_password:
             passfile = resolve_connection_target(conninfo).passfile
             if prompt_yes_no(
                 f"Found `WRDS_PASSWORD` in the environment. Save it to {passfile} now?",
@@ -232,10 +287,6 @@ def ensure_wrds_access(
                     "You can remove `WRDS_PASSWORD` from your environment once this is working."
                 )
                 return username
-        if not interactive:
-            raise ValueError(
-                "No WRDS password found in .pgpass for the resolved WRDS connection."
-            )
         password = prompt_for_password("Enter your WRDS PostgreSQL password: ")
         save_password(conninfo, password=password)
         print(f"Saved WRDS PostgreSQL credentials to {resolve_connection_target(conninfo).passfile}.")
@@ -266,10 +317,11 @@ def _is_auth_failure(exc: Exception) -> bool:
 def ensure_pg_access(
     conninfo: str = "",
     *,
-    interactive: bool = True,
+    interactive: bool | None = None,
     password_env_var: str = "PGPASSWORD",
     **kwargs: str | None,
 ) -> CredentialTarget:
+    interactive = is_interactive(interactive)
     target = resolve_connection_target(conninfo, **kwargs)
 
     try:
@@ -278,9 +330,13 @@ def ensure_pg_access(
     except Exception as exc:
         if not _is_auth_failure(exc):
             raise
+        if not interactive:
+            raise ValueError(
+                "PostgreSQL authentication failed. Check your credentials in .pgpass."
+            ) from exc
 
     env_password = os.getenv(password_env_var) if password_env_var else None
-    if env_password and interactive:
+    if env_password:
         if prompt_yes_no(
             f"Found `{password_env_var}` in the environment. Save it to {target.passfile} now?",
             default=True,
@@ -291,11 +347,6 @@ def ensure_pg_access(
                 f"You can remove `{password_env_var}` from your environment once this is working."
             )
             return target
-
-    if not interactive:
-        raise ValueError(
-            "No PostgreSQL password found in .pgpass for the resolved connection."
-        )
 
     password = prompt_for_password(
         f"Enter PostgreSQL password for {target.username}@{target.hostname}:{target.port}/{target.database}: "
@@ -313,6 +364,8 @@ def save_password(
     **kwargs: str | None,
 ) -> Path:
     target = resolve_connection_target(conninfo, **kwargs)
+    if password is None and not is_interactive():
+        raise ValueError("Prompts are disabled. Pass a password to save_password().")
     if target.passfile.exists():
         _ensure_pgpass_permissions(target.passfile)
     else:
@@ -355,7 +408,7 @@ def save_password(
 def ensure_wrds_credentials(
     wrds_id: str | None = None,
     *,
-    interactive: bool = True,
+    interactive: bool | None = None,
 ) -> bool:
     ensure_wrds_access(wrds_id, interactive=interactive)
     return True
@@ -373,6 +426,8 @@ __all__ = [
     "get_wrds_password",
     "get_wrds_username",
     "has_pgpass_password",
+    "is_interactive",
+    "PromptUnavailableError",
     "prompt_for_password",
     "prompt_for_wrds_username",
     "prompt_yes_no",
