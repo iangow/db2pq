@@ -37,6 +37,21 @@ pip install --upgrade "db2pq[pandas]"
 pip install --upgrade "db2pq[ibis]"
 ```
 
+## Command line
+
+The standard installation includes the `db2pq` command.
+Check the active version, inspect your settings and preview a destination
+without logging in to WRDS.
+
+```bash
+db2pq --version
+db2pq doctor
+db2pq update crsp.msf --dry-run
+```
+
+See the [command-line guide](cli.qmd) for local file checks, WRDS and
+PostgreSQL updates, archiving, column selection, JSON output and exit codes.
+
 ## Quick example
 
 ```python

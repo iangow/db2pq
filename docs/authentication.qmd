@@ -68,7 +68,7 @@ remove `WRDS_PASSWORD` from the environment if you prefer.
 
 ## Unattended runs
 
-`db2pq update` never prompts for credentials.
+[`db2pq update`](cli.qmd#update) never prompts for credentials.
 No setting is needed for the CLI.
 
 For unattended Python scripts, set `DB2PQ_NONINTERACTIVE=1` in the project's

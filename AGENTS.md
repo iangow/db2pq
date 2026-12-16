@@ -1,5 +1,8 @@
 # Working with db2pq
 
+For tasks using an installed copy of `db2pq`, see the
+[agent guide](docs/llms.txt) and [command-line examples](docs/cli.qmd).
+
 For unattended Python runs, set `DB2PQ_NONINTERACTIVE=1`. The CLI never
 prompts. Check the nearest `.env` before a download. Explicit arguments
 take priority, then project settings, then shell variables. This includes

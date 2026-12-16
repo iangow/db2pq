@@ -37,6 +37,7 @@ release = [
 
 [project.urls]
 Homepage = "https://github.com/iangow/db2pq/"
+Documentation = "https://iangow.github.io/db2pq/"
 Repository = "https://github.com/iangow/db2pq/"
 Issues = "https://github.com/iangow/db2pq/issues"
 

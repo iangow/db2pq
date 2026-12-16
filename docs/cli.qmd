@@ -1,0 +1,150 @@
+---
+title: Command-line interface
+description-meta: "Check local Parquet files, preview WRDS updates and export PostgreSQL tables from the shell with db2pq."
+---
+
+Suppose you want to update the CRSP monthly stock file, `crsp.msf`.
+From your project directory, first check your settings and preview the destination.
+Both commands work offline.
+
+```bash
+db2pq doctor
+db2pq update crsp.msf --dry-run
+```
+
+If the path looks right and you have [configured WRDS access](authentication.qmd),
+run the update.
+
+```bash
+db2pq update crsp.msf
+```
+
+The CLI is included in [db2pq 0.4.0 and later](installation.qmd).
+In a `uv` project, use `uv run db2pq`. To use a particular Python
+interpreter, use `python -m db2pq`. Try `db2pq --version` or
+`db2pq update --help` to check the installed version and options.
+
+## Check local inputs {#inspect}
+
+| Command | What it tells you |
+|---|---|
+| `db2pq doctor` | The data directory and its source, version, engine, archive default, Python prompt setting and whether WRDS credentials are configured. |
+| `db2pq inventory --schema crsp` | The files, row and column counts, source dates and read errors for one schema. Omit `--schema crsp` to list all schemas. `status` is an alias for `inventory`. |
+| `db2pq check crsp.dsf comp.funda` | Which required files are present, missing or unreadable. |
+
+These commands read local settings and metadata. A matching password file
+entry does not verify a login. A readable footer does not establish that
+a file is complete or current.
+
+## Update from WRDS {#update}
+
+Use `schema.table` names. Each table goes to
+`<DATA_DIR>/<schema>/<table>.parquet`. An explicit `--data-dir` wins,
+followed by `DATA_DIR` in the nearest `.env`, then the shell. If none is
+set, the destination is the working directory.
+
+```bash
+db2pq update crsp.msf crsp.msi --archive
+```
+
+The command compares each source date with the date stored in the local
+file. It writes a new copy if the local file is missing, has no date or is
+older. Use `--force` to bypass the date comparison, for example after a
+change to the column types. An unreadable destination, including an
+online-only placeholder, is left alone even with `--force`.
+
+Use `--archive` to keep the previous copy in the schema's `archive`
+directory. If two copies share a source date, a timestamped subdirectory
+keeps both [vintages](data-management.qmd#archiving-old-versions).
+Set `DB2PQ_ARCHIVE=1` in `.env` to archive by default. Use `--no-archive`
+to turn it off for one command. The default is off and the Python
+functions have their own `archive=` argument.
+
+## Update from PostgreSQL {#postgresql}
+
+Use `--database NAME` or `-d NAME` for a PostgreSQL database other than
+WRDS. The connection uses `PGHOST`, `PGPORT` and `PGUSER`. Use a separate
+directory to keep the two sources apart.
+
+```bash
+db2pq update crsp.msf --database research --data-dir ./local --dry-run
+```
+
+For either source, `DB2PQ_ENGINE` selects `duckdb` (the default) or `adbc`.
+See [authentication](authentication.qmd) for the password file and project settings.
+
+## Select rows, columns and types {#subsets}
+
+For a single table, use `--obs` to limit the row count and `--keep`
+to select columns by regular expression. Either option requires a
+different output name or a separate `--data-dir` to protect the full file.
+
+```bash
+db2pq update comp.funda --obs 1000 \
+    --keep '^(gvkey|datadate|at|sale)$' --alt-table-name funda_sample
+```
+
+This writes `comp/funda_sample.parquet` under the data directory.
+Repeat `--keep` to include columns matching any pattern. `--drop` excludes
+matching columns first. Dropping columns in place requires archiving.
+Use `--col-type` once per selected column whose type you want to override.
+
+```bash
+db2pq update crsp.ccmxpf_lnkhist --archive \
+    --col-type lpermno=int32 --col-type lpermco=int32
+```
+
+For WRDS tables that use SAS modification dates, pass `--sas-schema NAME`.
+This requires SSH access and the [`sas` extra](installation.qmd#optional-extras).
+With DuckDB, `--no-batching` loads the whole result into memory.
+Use the [Python API](wrds-to-pq.qmd) for SQL filters and column renaming.
+
+## Use the CLI in scripts {#scripts}
+
+The CLI never prompts. Each command accepts `--json`. For example, this
+preview checks a destination without creating the `preview` directory,
+connecting to WRDS or comparing source dates.
+
+```bash
+db2pq update crsp.msf --data-dir preview --archive --dry-run --json
+```
+
+```json
+{
+  "ok": true,
+  "data_dir": "preview",
+  "archive": true,
+  "tables": [
+    {
+      "schema": "crsp",
+      "table": "msf",
+      "status": "planned",
+      "path": "preview/crsp/msf.parquet"
+    }
+  ]
+}
+```
+
+| Exit code | What happened |
+|---|---|
+| `0` | `doctor` or `inventory` produced a report, all files passed `check`, or every update was `written`, `up_to_date` or `planned`. |
+| `1` | `check` found missing or unreadable files. For `update`, at least one table returned `missing_table`, `unknown_source_date`, `no_rows` or `unreadable`. The command finishes the other tables in the same invocation. |
+| `2` | Invalid arguments, configuration problems, connection failures or export errors stopped the command. |
+
+Reports go to standard output, including those with exit code `1`.
+Errors go to standard error. With `--json`, the error object has an
+`error` field and can include results from earlier tables.
+
+In Bash, `set -e` stops the script after a command returns either nonzero
+code. For example, this script checks the two inputs only after the
+update succeeds.
+
+```bash
+#!/usr/bin/env bash
+set -e
+db2pq update crsp.msf crsp.msi --archive
+db2pq check crsp.msf crsp.msi --json
+```
+
+For instructions you can supply to a coding agent, see the
+[plain-text guide](llms.txt).

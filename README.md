@@ -3,6 +3,9 @@
 `db2pq` is a Python library for moving data from PostgreSQL into Apache Parquet files.
 It is designed for both general PostgreSQL sources and the WRDS PostgreSQL service.
 
+See the [command-line guide](https://iangow.github.io/db2pq/cli.html)
+or the [plain-text guide for agents](https://iangow.github.io/db2pq/llms.txt).
+
 If you are contributing to the project, see `CONTRIBUTING.md` for the
 recommended local development workflow.
 

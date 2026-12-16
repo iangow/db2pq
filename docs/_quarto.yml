@@ -1,5 +1,7 @@
 project:
   type: website
+  resources:
+    - llms.txt
 
 execute:
   freeze: auto
@@ -50,6 +52,7 @@ quartodoc:
       - section: Workflows
         contents:
           - installation.qmd
+          - cli.qmd
           - authentication.qmd
           - data-management.qmd
           - using-parquet-with-polars.qmd

@@ -12,12 +12,14 @@ format:
       right: 2.5cm
 ---
 
-This is place to be when your source data sets live in the WRDS PostgreSQL database and you want to turn them in Parquet files in your local data repository.
+Use `wrds_update_pq()` to keep a local Parquet copy of a WRDS table.
+From the [command line](cli.qmd#update), the equivalent of
+`wrds_update_pq("msf", "crsp")` is `db2pq update crsp.msf`.
 
 ## Main helpers
 
 The main helper function on this path is `wrds_update_pq()`, which can be used to download a WRDS table as a Parquet file.
-This function only rewrites a Parquet file when the WRDS source is newer, so it can reduce the volume of unncessary downloads.
+This function compares source dates to avoid unnecessary downloads.
 
 Two additional functions are:
 
@@ -54,6 +56,7 @@ If `DATA_DIR` is unset and you do not pass `data_dir=`, `db2pq` falls back to th
 
 As you might expect `WRDS_ID` should contain your WRDS ID.^[For compatibility with [Tidy Finance](https://www.tidy-finance.org/python/setting-up-your-environment.html#creating-environment-variables), `db2pq` also accepts values in `WRDS_USER`.]
 In an interactive Python session, `db2pq` can prompt for a missing username or password and save the password in `.pgpass`.
+The command-line updater always runs without prompting.
 
 To use a particular account and data directory for this project, save them in a file named `.env` at its root.
 Explicit arguments take priority, followed by the nearest `.env` and then the shell.

@@ -11,10 +11,13 @@ The original focus was on data from the PostgreSQL database offered by Wharton R
 
 ::: {.quick-links}
 [Installation](installation.qmd)
+[Command line](cli.qmd)
 [API Reference](reference/index.qmd)
 [GitHub](https://github.com/iangow/db2pq)
 :::
 :::
+
+For coding agents, see the [plain-text guide](llms.txt) to checking inputs and updating files.
 
 ::: {.hero}
 ## Working with WRDS data

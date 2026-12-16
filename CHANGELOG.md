@@ -9,6 +9,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- Added a [command-line guide](https://iangow.github.io/db2pq/cli.html)
+  and [plain-text instructions for agents](https://iangow.github.io/db2pq/llms.txt).
 - Added read-only `doctor`, `inventory` (also `status`) and `check` commands
   to `db2pq` and `python -m db2pq`, with `--json` for scripts
   ([#12](https://github.com/iangow/db2pq/issues/12)).

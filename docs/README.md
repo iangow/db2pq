@@ -67,6 +67,8 @@ uv run --extra docs quarto preview docs --no-execute
 ## Content layout
 
 - `docs/index.qmd`: site landing page
+- [Command-line guide](cli.qmd)
+- [Plain-text guide for agents](llms.txt)
 - `docs/authentication.qmd`: WRDS authentication and credential-handling guide
 - `docs/data-management.qmd`: adapted research data-management guide
 - `docs/using-parquet-with-polars.qmd`: downstream analysis guide for repository users

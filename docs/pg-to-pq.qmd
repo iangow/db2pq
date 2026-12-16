@@ -4,6 +4,8 @@ title: PostgreSQL to Parquet
 
 Use this path when the source is a PostgreSQL database that is not WRDS, and
 the destination is a Parquet file or directory tree.
+For a date-based update from the [command line](cli.qmd#postgresql),
+use `db2pq update crsp.msf --database research`.
 
 ## Main helpers
 
