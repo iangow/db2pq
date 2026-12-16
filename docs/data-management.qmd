@@ -68,6 +68,9 @@ wrds_update_pq("company", "comp", archive=True)
 
 When `archive=True`, an older active file is moved into the schema archive
 directory before the new version is promoted.
+If two files have the same source date, the first keeps its usual path.
+The next goes in a timestamped subdirectory of `archive` so that both
+copies survive a repeated export.
 
 Related helpers:
 
@@ -99,6 +102,9 @@ from db2pq import pq_restore
 
 pq_restore("company_20240614T062835Z", "comp")
 ```
+
+For a copy in a timestamped subdirectory, pass its directory relative to
+the schema directory, for example `archive_dir="archive/20260402T121500000000Z"`.
 
 This is the core mechanism that supports project-level reproducibility when a
 data provider has since changed the source data.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 from ..postgres.wrds import _load_dotenv
@@ -88,6 +89,12 @@ def archive_existing_parquet(
     # If modified_str is missing, still archive deterministically
     suffix = modified_str or "unknown_modified"
     pq_file_archive = archive_path / f"{table_basename}_{suffix}.parquet"
+    if pq_file_archive.exists():
+        # Repeated forced updates can share a source date. Preserve both
+        # vintages and keep the filename recognizable to pq_restore().
+        subdir = archive_path / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        subdir.mkdir()
+        pq_file_archive = subdir / pq_file_archive.name
     pq_file.rename(pq_file_archive)
     return pq_file_archive
 

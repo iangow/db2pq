@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import sys
 from unittest.mock import patch
 
@@ -6,7 +7,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from db2pq import pq_check, pq_inventory, pq_last_modified
+from db2pq import pq_archive, pq_check, pq_inventory, pq_last_modified, pq_restore
 from db2pq.inventory import data_dir_info
 
 
@@ -121,6 +122,23 @@ def test_last_modified_records_and_archives(tmp_path):
     assert pq_last_modified(schema="missing", data_dir=tmp_path, as_records=True) == []
     assert pq_last_modified("missing", "missing", data_dir=tmp_path) == ""
     assert not (tmp_path / "missing").exists()
+
+
+def test_archives_with_the_same_source_date_can_both_be_restored(tmp_path):
+    comment = "Monthly (Updated 2026-01-02)"
+    paths = []
+    for n in (2, 3):
+        active = _write(tmp_path, "ff", "monthly", n=n, modified=comment)
+        paths.append(Path(pq_archive(file_name=active)))
+
+    first, second = paths
+    assert first.parent == active.parent / "archive"
+    assert second.parent.parent == first.parent
+    assert first.name == second.name
+    for n, path in zip((2, 3), paths):
+        folder = path.parent.relative_to(active.parent)
+        assert pq_restore(path.name, "ff", tmp_path, archive_dir=folder) == str(active)
+        assert pq.read_metadata(active).num_rows == n
 
 
 def test_summaries_without_pandas(tmp_path, monkeypatch):
