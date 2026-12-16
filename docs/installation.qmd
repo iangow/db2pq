@@ -11,7 +11,10 @@ This page collects the practical getting-started material for installing
 pip install --upgrade db2pq
 ```
 
-Optional extras:
+DuckDB and ADBC exports and Parquet metadata checks work without a
+DataFrame library. Use `pl.DataFrame(pq_inventory())` if you already use Polars.
+
+## Optional extras
 
 - `db2pq[sas]`: WRDS SAS-side metadata checks for refresh logic such as
   `wrds_update_pq(..., use_sas=True)`
@@ -20,24 +23,18 @@ Optional extras:
 pip install --upgrade "db2pq[sas]"
 ```
 
-- `db2pq[pandas]`: pandas DataFrame outputs from metadata helpers such as
-  `pq_last_modified(...)`
+- `db2pq[pandas]` enables pandas DataFrame summaries from `pq_last_modified()`.
+  Pass `as_records=True` to get plain records even when pandas is installed.
 
 ```bash
 pip install --upgrade "db2pq[pandas]"
 ```
 
-- `db2pq[ibis]`: export PostgreSQL-backed Ibis expressions with
-  `ibis_to_pq(...)`
+- `db2pq[ibis]` installs Ibis and its dependencies, including pandas, for
+  exporting PostgreSQL-backed Ibis expressions with `ibis_to_pq()`.
 
 ```bash
 pip install --upgrade "db2pq[ibis]"
-```
-
-- `db2pq[adbc]`: use the Arrow-based export path with `engine="adbc"`
-
-```bash
-pip install --upgrade "db2pq[adbc]"
 ```
 
 ## Quick example

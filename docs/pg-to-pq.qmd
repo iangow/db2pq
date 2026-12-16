@@ -90,16 +90,17 @@ db_to_pq(
 
 ## Ibis example
 
-Here is a more realistic `ibis_to_pq()` pattern adapted from your WRDS/Ibis
-workflow note.
+Install `db2pq[ibis]` if you already use Ibis to build queries.
+`ibis_to_pq()` compiles the expression to SQL and sends it to PostgreSQL
+through DuckDB or ADBC.
 
 ```{python}
-from ibis import _
-from db2pq import ibis_to_pq
+#| eval: false
 import os
 
-import os
 import ibis
+from ibis import _
+from db2pq import ibis_to_pq
 
 db = ibis.postgres.connect(
     host="wrds-pgdata.wharton.upenn.edu",

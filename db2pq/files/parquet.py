@@ -108,17 +108,6 @@ def _pyarrow():
 
     return pa, pc, pq
 
-def _require_pandas():
-    try:
-        import pandas as pd
-    except ImportError as exc:
-        raise ImportError(
-            "pandas is required for DataFrame outputs from pq_last_modified(). "
-            "Install it with: pip install pandas "
-            "or pip install \"db2pq[pandas]\""
-        ) from exc
-    return pd
-
 def _normalize_timestamp_array(arr, *, source_tz: str, target_tz: str = "UTC"):
     """Convert a timestamp array to timezone-aware target_tz."""
     pa, pc, _ = _pyarrow()
@@ -258,12 +247,11 @@ def df_to_arrow(df, col_types=None, obs=None, batches=False):
         return df.fetch_arrow_table()
 
     from ..types import normalize_col_types
-    import ibis.selectors as s
-    from ibis import _
-
     col_types = normalize_col_types(col_types, engine="duckdb")
-    
     if col_types:
+        import ibis.selectors as s
+        from ibis import _
+
         target_types = set(col_types.values())
         for target_type in target_types:
             to_convert = [key for (key, value) in col_types.items() if value == target_type]
@@ -277,18 +265,20 @@ def df_to_arrow(df, col_types=None, obs=None, batches=False):
     else:
         return df.to_pyarrow()
         
+def _last_modified_from_footer(footer):
+    # Polars writes file-level metadata independently of the Arrow schema.
+    raw = (footer.metadata or {}).get(b"last_modified")
+    if raw is None:
+        raw = (footer.schema.to_arrow_schema().metadata or {}).get(b"last_modified")
+    return raw.decode("utf-8") if raw else ""
+
+
 def get_modified_pq(file_name):
     _, _, pq = _pyarrow()
 
     file_path = Path(file_name).expanduser()
-
     if file_path.exists():
-        md = pq.read_schema(file_path)
-        schema_md = md.metadata
-        if not schema_md:
-            return ""
-        if b"last_modified" in schema_md:
-            return schema_md[b"last_modified"].decode("utf-8")
+        return _last_modified_from_footer(pq.read_metadata(file_path))
     return ""
 
 def pq_archive(table_name=None, schema=None, data_dir=None, file_name=None, archive_dir=None):
@@ -787,6 +777,8 @@ def pq_last_modified(
     file_name=None,
     archive=False,
     archive_dir="archive",
+    *,
+    as_records=False,
 ):
     """
     Get last-updated metadata for parquet data files.
@@ -819,77 +811,65 @@ def pq_last_modified(
         Name of the archive directory under the schema directory. Defaults to
         ``"archive"``.
 
+    as_records : bool, optional
+        Set to True to return summaries as a list of dictionaries even
+        when pandas is installed. Single-file queries return a string
+        regardless of this setting.
+
     Returns
     -------
-    str or pandas.DataFrame
+    str or list[dict] or pandas.DataFrame
         If ``file_name`` is supplied, or if ``table_name`` is supplied with
         ``archive=False``, return the embedded ``last_modified`` string for
-        that parquet file. Otherwise, return a DataFrame summary of matching
-        parquet files, including ``file_name``, ``table``, ``schema``,
-        ``last_mod``, ``last_mod_str``, and ``storage`` columns.
+        that parquet file. Summaries contain ``file_name``, ``table``,
+        ``schema``, ``last_mod``, ``last_mod_str``, and ``storage``. The
+        default is a pandas DataFrame if pandas is installed and a list
+        of dictionaries otherwise.
 
     Examples
     ----------
     >>> pq_last_modified(table_name="company", schema="comp")
     >>> pq_last_modified(table_name="company", schema="comp", archive=True)
-    >>> pq_last_modified(schema="comp", archive=True)
+    >>> pq_last_modified(schema="comp", archive=True, as_records=True)
     """
     if file_name is not None:
         return get_modified_pq(file_name)
 
+    root = resolve_data_dir(data_dir)
+    requested = None
     if table_name is not None:
         if schema is None:
             raise ValueError("schema is required when table_name is provided")
-        if archive:
-            pd = _require_pandas()
-            data_root = resolve_data_dir(data_dir)
-            scan_dir = data_root / schema / archive_dir
-            requested = Path(table_name).stem
-            requested_table = _restore_table_basename(requested) or requested
-
-            rows = []
-            for p in scan_dir.glob("*.parquet"):
-                row = _scan_row_for_parquet(p, schema, archive=True)
-                if row["table"] == requested_table:
-                    rows.append(row)
-
-            if not rows:
-                return pd.DataFrame(
-                    columns=["file_name", "table", "schema", "last_mod", "last_mod_str", "storage"]
-                )
-            return (
-                pd.DataFrame(rows)
-                .sort_values(["schema", "table", "file_name"])
-                .reset_index(drop=True)
-            )
-        else:
-            pq_file = get_pq_file(table_name=table_name, schema=schema, data_dir=data_dir)
-            return get_modified_pq(pq_file)
-
-    data_dir = resolve_data_dir(data_dir)
+        if not archive:
+            return get_modified_pq((root / schema / table_name).with_suffix(".parquet"))
+        stem = Path(table_name).stem
+        requested = _restore_table_basename(stem) or stem
 
     rows = []
-
-    if schema is not None:
-        schema_name = schema
-        subdir = data_dir / schema
-        if archive:
-            subdir = subdir / archive_dir
-        for p in subdir.glob("*.parquet"):
-            rows.append(_scan_row_for_parquet(p, schema_name, archive=archive))
-    else:
-        for subdir in data_dir.iterdir():
-            if not subdir.is_dir():
+    if root.is_dir():
+        directories = [root / schema] if schema is not None else root.iterdir()
+        for directory in directories:
+            if not directory.is_dir():
                 continue
-            scan_dir = subdir / archive_dir if archive else subdir
-            for p in scan_dir.glob("*.parquet"):
-                rows.append(_scan_row_for_parquet(p, subdir.name, archive=archive))
+            scan_dir = directory / archive_dir if archive else directory
+            for path in scan_dir.glob("*.parquet"):
+                if path.name.startswith(".temp_"):
+                    continue
+                row = _scan_row_for_parquet(path, directory.name, archive=archive)
+                if requested is None or row["table"] == requested:
+                    rows.append(row)
 
-    pd = _require_pandas()
-    df = pd.DataFrame(rows)
+    rows.sort(key=lambda row: (row["schema"], row["table"], row["file_name"]))
+    if as_records:
+        return rows
 
-    return (
-        df
-        .sort_values(["schema", "table", "file_name"])
-        .reset_index(drop=True)
+    # Preserve the existing DataFrame result for callers with pandas.
+    try:
+        import pandas as pd
+    except ModuleNotFoundError as exc:
+        if exc.name != "pandas":
+            raise
+        return rows
+    return pd.DataFrame.from_records(
+        rows, columns=["file_name", "table", "schema", "last_mod", "last_mod_str", "storage"]
     )

@@ -9,15 +9,24 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- Added `pq_inventory()` and `pq_check()` for inspecting Parquet metadata
+  and checking required inputs with plain Python dictionaries.
 - Added `DB2PQ_NONINTERACTIVE=1` for unattended runs and
   `PromptUnavailableError` for credential prompts that reach end of input.
-  These changes build on Bryce Wang's
+  These changes and the inventory helpers build on Bryce Wang's
   [pull request #10](https://github.com/iangow/db2pq/pull/10).
+- Added `pq_last_modified(..., as_records=True)` for summaries without pandas.
 
 ### Changed
 
+- Moved Ibis and its pandas dependency to the `ibis` extra. Install
+  `db2pq[ibis]` to work with Ibis expressions. Multi-file summaries from
+  `pq_last_modified()` retain their pandas output when pandas is available
+  and return records otherwise.
 - Read the calling project's `.env` before resolving the data directory or
   deciding whether to prompt. An explicit `interactive` argument takes priority.
+- Read file-level `last_modified` metadata written by Polars as well as
+  metadata embedded in the Arrow schema.
 
 ## [0.3.0] - 2026-04-09
 

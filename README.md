@@ -15,6 +15,7 @@ recommended local development workflow.
 - Update Parquet files only when the WRDS source table is newer.
 - Mirror WRDS tables into a local PostgreSQL database.
 - Read `last_modified` metadata embedded in Parquet files.
+- Check which local tables are available before starting an analysis.
 
 ## Installation
 
@@ -26,6 +27,8 @@ pip install --upgrade db2pq
 
 This installs the bundled `psycopg` PostgreSQL client dependency, so most users
 do not need a separate system `libpq` installation.
+The standard installation supports DuckDB and ADBC exports and local Parquet
+inspection without pandas, Polars or Ibis.
 
 Install optional SAS support if you use WRDS SAS metadata checks, especially
 when you want WRDS refresh logic based on the SAS-side source timestamps used by `wrds_update_pq(..., use_sas=True)`:
@@ -34,9 +37,8 @@ when you want WRDS refresh logic based on the SAS-side source timestamps used by
 pip install --upgrade "db2pq[sas]"
 ```
 
-Install optional pandas support if you want metadata queries returned as pandas
-DataFrames, for example from `pq_last_modified(...)` in notebooks or analysis
-scripts:
+Install optional pandas support for the traditional DataFrame summaries
+from `pq_last_modified()`.
 
 ```bash
 pip install --upgrade "db2pq[pandas]"
@@ -48,20 +50,6 @@ Parquet with `ibis_to_pq(...)`:
 
 ```bash
 pip install --upgrade "db2pq[ibis]"
-```
-
-Install optional ADBC support if you want the Arrow-based export path for
-PostgreSQL-to-Parquet workflows, including helpers that accept
-`engine="adbc"`:
-
-```bash
-pip install --upgrade "db2pq[adbc]"
-```
-
-Install both optional SAS and pandas support:
-
-```bash
-pip install --upgrade "db2pq[sas,pandas]"
 ```
 
 ## Environment variables
@@ -103,6 +91,34 @@ For unattended runs, set `DB2PQ_NONINTERACTIVE=1` in the environment or in
 the project's `.env`. A missing WRDS username or password raises a
 `ValueError` before the download starts. Run once with prompts enabled
 to save your password.
+
+## Inspect local files
+
+```python
+from db2pq import pq_check, pq_inventory
+
+rows = pq_inventory("crsp")
+check = pq_check(["crsp.dsf", "comp.funda"])
+print(check["missing"])
+```
+
+`pq_inventory()` returns a list of dictionaries with row and column counts,
+file sizes and source metadata. `pq_check()` reports absent files and files
+whose Parquet metadata cannot be read. Neither helper connects to WRDS or
+creates directories. A readable file can still be a subset or an older vintage.
+
+For a Polars DataFrame, pass the records directly to Polars.
+
+```python
+import polars as pl
+
+inventory = pl.DataFrame(rows, infer_schema_length=None)
+```
+
+For a single file, `pq_last_modified()` returns the original metadata string.
+For summaries, use `as_records=True` to get a list of dictionaries in any
+environment. By default, summaries use pandas if installed and plain records
+otherwise.
 
 ## WRDS SSH setup (for SAS-based metadata)
 
@@ -351,7 +367,9 @@ From `db2pq`:
 - `wrds_update_pq(table_name, schema, ...)`
 - `wrds_update_schema(schema, ...)`
 - `pq_list_files(schema, data_dir=None, archive=False, archive_dir=None)`
-- `pq_last_modified(table_name=None, schema=None, data_dir=None, file_name=None, archive=False, archive_dir="archive")`
+- `pq_inventory(schema=None, *, data_dir=None)`
+- `pq_check(tables, *, data_dir=None)`
+- `pq_last_modified(table_name=None, schema=None, data_dir=None, file_name=None, archive=False, archive_dir="archive", *, as_records=False)`
 - `pq_archive(table_name=None, schema=None, data_dir=None, file_name=None, archive_dir=None)`
 - `pq_restore(file_basename, schema, data_dir=None, archive=True, archive_dir=None)`
 - `pq_remove(table_name=None, schema=None, data_dir=None, file_name=None, archive=False, archive_dir="archive")`

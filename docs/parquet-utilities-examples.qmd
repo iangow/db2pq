@@ -3,8 +3,8 @@ title: Examples demonstrating Parquet utility functions
 ---
 
 This page groups together examples for the Parquet utility helpers:
-`pq_list_files()`, `pq_last_modified()`, `pq_archive()`, `pq_restore()`, and
-`pq_remove()`.
+`pq_list_files()`, `pq_inventory()`, `pq_check()`, `pq_last_modified()`,
+`pq_archive()`, `pq_restore()`, and `pq_remove()`.
 
 The goal is different from the API reference. The API pages document arguments
 and return values. This page shows how the utilities fit together in the
@@ -23,6 +23,8 @@ Use these helpers when you already have a Parquet repository and want to:
 The related API pages are:
 
 - [pq_list_files](reference/files.paths.pq_list_files.qmd)
+- [pq_inventory](reference/inventory.pq_inventory.qmd)
+- [pq_check](reference/inventory.pq_check.qmd)
 - [pq_last_modified](reference/files.parquet.pq_last_modified.qmd)
 - [pq_archive](reference/files.parquet.pq_archive.qmd)
 - [pq_restore](reference/files.parquet.pq_restore.qmd)
@@ -77,6 +79,36 @@ If your project uses a repository outside the default `DATA_DIR`, pass
 pq_list_files("ff", data_dir="~/Dropbox/pq_data")
 ```
 
+## Check inputs before an analysis
+
+`pq_check()` reads the Parquet footers of just the requested files. It reports
+missing files and files with unreadable metadata together in `missing`.
+For details, inspect `exists` and `error` in each entry of `tables`.
+
+```python
+from db2pq import pq_check, pq_inventory
+
+inputs = pq_check(["crsp.dsf", "comp.funda"])
+print(inputs["missing"])
+```
+
+To list all active files in one schema, use `pq_inventory()`. It returns
+one dictionary per file and skips archived and temporary files.
+
+```python
+rows = pq_inventory("crsp")
+```
+
+Both helpers work offline. They do not check that a file contains every
+row of the original table or that it matches the latest vintage.
+If you use Polars, you can convert these records directly.
+
+```python
+import polars as pl
+
+inventory = pl.DataFrame(rows, infer_schema_length=None)
+```
+
 ## Check the current active vintage
 
 Use `pq_last_modified()` to inspect the embedded metadata on the active file.
@@ -111,8 +143,9 @@ table:
 pq_last_modified(table_name="funda", schema="comp", archive=True)
 ```
 
-That returns a table-like summary of the archived vintages for the requested
-dataset.
+That returns a pandas DataFrame if pandas is installed and a list of
+dictionaries otherwise. Use `as_records=True` for a consistent list of
+dictionaries across environments.
 
 To inspect all archived files for a schema:
 

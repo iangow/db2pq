@@ -3,7 +3,7 @@ __version__ = "0.2.10"
 
 from importlib import import_module
 
-_LAZY_MODULES = {"config", "core", "credentials", "files", "ibis", "postgres"}
+_LAZY_MODULES = {"config", "core", "credentials", "files", "ibis", "inventory", "postgres"}
 _PUBLIC_EXPORTS = [
     "db_to_pq", "pg_update_pq", "db_to_pg", "ibis_to_pq", "wrds_pg_to_pq",
     "wrds_sql_to_pq", "wrds_pg_to_pg", "db_schema_to_pq", "wrds_update_pq",
@@ -11,7 +11,7 @@ _PUBLIC_EXPORTS = [
     "pq_restore", "pq_remove", "db_schema_tables", "wrds_get_tables",
     "wrds_update_pg", "pq_to_pg", "pq_update_pg", "process_sql",
     "set_table_comment", "close_adbc_cached", "set_default_engine",
-    "get_default_engine",
+    "get_default_engine", "pq_inventory", "pq_check",
 ]
 
 
@@ -55,6 +55,8 @@ if not _load_generated_public_api():
     db_schema_to_pq = _lazy_export(".core", "db_schema_to_pq")
     wrds_update_pq = _lazy_export(".core", "wrds_update_pq")
     pq_list_files = _lazy_export(".files.paths", "pq_list_files")
+    pq_inventory = _lazy_export(".inventory", "pq_inventory")
+    pq_check = _lazy_export(".inventory", "pq_check")
     wrds_update_schema = _lazy_export(".core", "wrds_update_schema")
 
     pq_last_modified = _lazy_export(".files.parquet", "pq_last_modified")

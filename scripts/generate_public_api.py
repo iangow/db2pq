@@ -23,6 +23,8 @@ EXPORTS = [
     (".core", "db_schema_to_pq"),
     (".core", "wrds_update_pq"),
     (".files.paths", "pq_list_files"),
+    (".inventory", "pq_inventory"),
+    (".inventory", "pq_check"),
     (".core", "wrds_update_schema"),
     (".files.parquet", "pq_last_modified"),
     (".files.parquet", "pq_archive"),
