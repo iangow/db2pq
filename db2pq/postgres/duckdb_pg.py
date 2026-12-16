@@ -1,8 +1,9 @@
 from dataclasses import dataclass
 
+from ..types import normalize_col_types
 from .comments import get_pg_conn
 from .introspect import get_table_column_types, get_table_columns, get_table_numeric_bounds
-from .select_sql import count_wrds_rows, plan_wrds_query
+from .select_sql import count_wrds_rows, plan_wrds_query, select_columns
 
 
 _DEFAULT_ARROW_BATCH_SIZE = 100_000
@@ -136,10 +137,15 @@ def read_postgres_table(
     uri = f"postgres://{user}@{host}:{port}/{database}"
     with get_pg_conn(uri) as pg_conn:
         all_cols = get_table_columns(pg_conn, schema, table_name)
+        selected = select_columns(all_cols, keep=keep, drop=drop)
         source_col_types = get_table_column_types(pg_conn, schema, table_name)
         numeric_bounds = get_table_numeric_bounds(pg_conn, schema, table_name)
+        # Infer casts only for selected columns. Explicit overrides are still validated.
+        numeric_bounds = {c: numeric_bounds[c] for c in selected if c in numeric_bounds}
+        # This query uses SQL casts. Arrow aliases such as float64 are
+        # accepted by the Python API but need SQL names in the query.
         col_types = _merge_duckdb_col_types(
-            col_types,
+            normalize_col_types(col_types, engine="postgres"),
             numeric_bounds,
             rename=rename,
             numeric_mode=numeric_mode,
@@ -155,12 +161,10 @@ def read_postgres_table(
             conn=pg_conn,
             schema=schema,
             table=table_name,
-            all_cols=all_cols,
+            all_cols=selected,
             source_col_types=source_col_types,
             col_types=col_types,
             rename=rename,
-            keep=keep,
-            drop=drop,
             tz=tz,
             obs=obs,
             where=where,

@@ -79,6 +79,22 @@ def test_postgres_parquet_postgres(src_pg_conn, pg_test_config, source_table, da
 
 
 @pytest.mark.parametrize("engine", ["duckdb", "adbc"])
+def test_numeric_casts_follow_column_selection(
+    src_pg_conn, pg_test_config, source_table, data_dir, engine
+):
+    _set_comment(src_pg_conn, source_table, COMMENT)
+    path = pg_update_pq(
+        source_table, "public", data_dir=data_dir, engine=engine,
+        user=pg_test_config["src_user"], host=pg_test_config["src_host"],
+        database=pg_test_config["src_db"], port=pg_test_config["src_port"],
+        drop="^amount$", numeric_mode="text", col_types={"id": "float64"},
+    )
+    schema = pq.read_schema(path)
+    assert "amount" not in schema.names
+    assert str(schema.field("id").type) == "double"
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "adbc"])
 def test_update_outcomes_on_postgres(
     monkeypatch, src_pg_conn, pg_test_config, source_table, data_dir, engine
 ):

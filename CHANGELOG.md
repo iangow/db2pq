@@ -34,6 +34,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Fixed
 
 - Preserve existing archives when multiple exports have the same source date.
+- Apply inferred numeric types only to selected columns. Accept type aliases
+  such as `float64` in DuckDB exports.
 - Corrected `db2pq.__version__`, which still reported `0.2.10` in release
   `0.3.0`.
 
