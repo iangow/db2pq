@@ -29,3 +29,18 @@ def test_wrds_catalog_export(data_dir, inspect_export):
     assert sorted(pq.read_table(path)["typname"].to_pylist()) == ["int4", "text"]
     row = inspect_export("pg_catalog", "sample_types")
     assert (row["n_rows"], row["n_columns"]) == (2, 1)
+
+
+def test_cli_update_wrds_catalog(monkeypatch, data_dir, capsys):
+    import json
+    from db2pq._cli import main
+
+    monkeypatch.setenv("DB2PQ_ENGINE", "adbc")
+    assert main(["update", "pg_catalog.pg_type", "--force", "--obs", "2",
+                 "--keep", "^typname$", "--col-type", "typname=text",
+                 "--data-dir", str(data_dir), "--alt-table-name", "cli_types", "--json"]) == 0
+    row, = json.loads(capsys.readouterr().out)["tables"]
+    path = data_dir / "pg_catalog" / "cli_types.parquet"
+    assert row["status"] == "written" and row["path"] == str(path)
+    table = pq.read_table(path)
+    assert table.column_names == ["typname"] and table.num_rows == 2

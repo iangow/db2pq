@@ -12,6 +12,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Added read-only `doctor`, `inventory` (also `status`) and `check` commands
   to `db2pq` and `python -m db2pq`, with `--json` for scripts
   ([#12](https://github.com/iangow/db2pq/issues/12)).
+- Added `db2pq update` for one or more WRDS tables or another PostgreSQL
+  database. Use `--dry-run` to check destinations offline. Set
+  `DB2PQ_ARCHIVE=1` to keep previous copies by default. The `--archive`
+  and `--no-archive` options override this setting.
 - Added `pq_inventory()` and `pq_check()` for inspecting Parquet metadata
   and checking required inputs with plain Python dictionaries.
 - Added `DB2PQ_NONINTERACTIVE=1` for unattended runs and
@@ -32,6 +36,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - **Breaking change.** The nearest `.env` now takes precedence over shell
   settings, including the WRDS account, data directory, PostgreSQL defaults
   and Python prompt setting. Explicit arguments still take priority.
+  `db2pq update` always runs without prompting.
 - Read file-level `last_modified` metadata written by Polars as well as
   metadata embedded in the Arrow schema.
 

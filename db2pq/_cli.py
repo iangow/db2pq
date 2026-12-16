@@ -1,4 +1,4 @@
-"""Inspect local Parquet files and settings."""
+"""Inspect local Parquet files and update them from WRDS or PostgreSQL."""
 from __future__ import annotations
 
 import argparse
@@ -6,6 +6,7 @@ import json
 import sys
 
 from . import __version__
+from ._cli_update import add_update_command, archive_default
 from .inventory import data_dir_info, pq_check, pq_inventory
 
 
@@ -26,6 +27,7 @@ def _doctor(args):
     info = data_dir_info(args.data_dir)
     info["version"] = __version__
     info["engine"] = get_default_engine()
+    info["archive"] = archive_default()
     info["prompts_enabled"] = is_interactive()
     try:
         user = resolve_wrds_id()
@@ -124,6 +126,7 @@ def _parser(prog, as_json):
     )
     check.add_argument("tables", metavar="schema.table", nargs="+", help="Required local tables.")
     check.set_defaults(run=_check)
+    add_update_command(commands, options)
     return parser
 
 

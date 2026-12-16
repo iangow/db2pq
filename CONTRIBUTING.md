@@ -62,10 +62,11 @@ The PostgreSQL tests create uniquely named objects in the `public` schema
 and remove them after each test. They compare the values inserted into
 PostgreSQL with the Parquet file and the table imported back through
 DuckDB and ADBC. They also check all five update outcomes by directing
-the WRDS helper to local PostgreSQL.
+the WRDS helper to local PostgreSQL. The CLI tests use `update --database`
+with each engine to check column selection, type overrides and archiving.
 
-The read-only WRDS test queries two type names from the PostgreSQL catalog
-and writes to a temporary directory. It uses the configured WRDS account
+The WRDS tests each read two type names from the PostgreSQL catalog
+and write to a temporary directory. They use the configured WRDS account
 without prompting. Check the project's `.env` before running live tests.
 Its `WRDS_ID` or `WRDS_USER` takes precedence over an exported username.
 A missing credential or failed login fails the requested live test.

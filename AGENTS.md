@@ -1,7 +1,7 @@
 # Working with db2pq
 
-For unattended Python runs, set `DB2PQ_NONINTERACTIVE=1`.
-Check the nearest `.env` before a download. Explicit arguments
+For unattended Python runs, set `DB2PQ_NONINTERACTIVE=1`. The CLI never
+prompts. Check the nearest `.env` before a download. Explicit arguments
 take priority, then project settings, then shell variables. This includes
 the WRDS account, `DATA_DIR` and the Python prompt setting. If WRDS credentials
 are missing, report the error and stop the download. Keep passwords
@@ -13,6 +13,11 @@ out of code, logs and messages.
   and `db2pq check crsp.dsf comp.funda --json`. These commands work
   offline. A matching password file entry does not verify WRDS access.
   `check` exits with `1` for missing or unreadable inputs and `2` for errors.
+- `db2pq update crsp.msf --dry-run` checks local destinations. Without
+  `--dry-run`, the command reads WRDS unless `--database NAME` selects
+  another PostgreSQL database. Use `--archive` to keep the previous file
+  or set `DB2PQ_ARCHIVE=1` for the CLI. Check the default with `db2pq doctor`.
+  For `--obs` and `--keep`, use a separate `--data-dir` or `--alt-table-name`.
 - Check `db2pq.inventory.data_dir_info()` before writing. When `source`
   is `"cwd"`, the default destination is the working directory.
 - Use `db2pq.pq_check(["crsp.dsf", "comp.funda"])` to check required files

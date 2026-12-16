@@ -68,6 +68,9 @@ remove `WRDS_PASSWORD` from the environment if you prefer.
 
 ## Unattended runs
 
+`db2pq update` never prompts for credentials.
+No setting is needed for the CLI.
+
 For unattended Python scripts, set `DB2PQ_NONINTERACTIVE=1` in the project's
 `.env` or export it if the project leaves it unset.
 If a WRDS download needs a missing username or
@@ -110,6 +113,7 @@ Python also switches the defaults. You can set the following variables.
 - `PGPASSFILE`
 - `DATA_DIR`
 - `DB2PQ_ENGINE`
+- `DB2PQ_ARCHIVE` (for `db2pq update`)
 - `DB2PQ_NONINTERACTIVE`
 
 This is especially useful when different projects point at different Parquet

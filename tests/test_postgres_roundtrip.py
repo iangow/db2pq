@@ -132,3 +132,50 @@ def test_update_outcomes_on_postgres(
     _set_comment(src_pg_conn, source_table, "Round trip (Updated 2026-04-02)")
     assert update(where="id = 1") == result
     assert pq.read_table(path)["id"].to_pylist() == [1]
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "adbc"])
+def test_update_cli_postgres(
+    monkeypatch, src_pg_conn, pg_test_config, source_table, data_dir, engine, capsys
+):
+    import json
+    from db2pq._cli import main
+
+    monkeypatch.setenv("PGUSER", pg_test_config["src_user"])
+    monkeypatch.setenv("PGHOST", pg_test_config["src_host"])
+    monkeypatch.setenv("PGPORT", str(pg_test_config["src_port"]))
+    monkeypatch.chdir(data_dir.parent)
+    (data_dir.parent / ".env").write_text(
+        f"DATA_DIR={data_dir}\nDB2PQ_ENGINE={engine}\nDB2PQ_ARCHIVE=1\n", encoding="utf-8"
+    )
+    monkeypatch.setenv("DATA_DIR", str(data_dir.parent / "wrong"))
+    monkeypatch.setattr("db2pq.wrds_update_pq", lambda *a, **kw: pytest.fail("unexpected WRDS call"))
+
+    def run(*args, code=0):
+        assert main(["update", "--database", pg_test_config["src_db"], *args, "--json"]) == code
+        return json.loads(capsys.readouterr().out)["tables"]
+
+    name = "public." + source_table
+    missing, undated = run(name + "_missing", name, code=1)
+    assert (missing["status"], undated["status"]) == ("missing_table", "unknown_source_date")
+    _set_comment(src_pg_conn, source_table, COMMENT)
+    written, = run(name)
+    assert written["status"] == "written"
+    assert run(name)[0]["status"] == "up_to_date"
+    path = data_dir / "public" / f"{source_table}.parquet"
+    original = path.read_bytes()
+    sample, = run(name, "--obs", "2", "--keep", "^(id|label|amount)$", "--drop", "^amount$",
+                  "--col-type", "id=string", "--alt-table-name", "sample")
+    table = pq.read_table(sample["path"])
+    assert table.column_names == ["id", "label"] and table.num_rows == 2
+    assert all(isinstance(v, str) for v in table["id"].to_pylist())
+    floats, = run(name, "--keep", "^amount$", "--col-type", "amount=float64",
+                  "--alt-table-name", "floats")
+    assert str(pq.read_schema(floats["path"]).field("amount").type) == "double"
+    assert path.read_bytes() == original
+    archive = path.parent / "archive"
+    assert not archive.exists()
+    for flags, count in [((), 1), (("--no-archive",), 1), (("--archive",), 2)]:
+        assert run(name, "--force", *flags)[0]["status"] == "written"
+        assert len(list(archive.rglob("*.parquet"))) == count
+    assert next(archive.glob("*.parquet")).read_bytes() == original

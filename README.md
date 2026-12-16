@@ -54,7 +54,7 @@ pip install --upgrade "db2pq[ibis]"
 
 ## Environment variables
 
-Explicit Python arguments take priority.
+Explicit Python arguments and command-line options take priority.
 For other settings, `db2pq` looks for the nearest `.env` starting in the
 working directory and searching up through its parents. Values in that
 file take precedence over exported shell variables. For example, a project's
@@ -75,6 +75,7 @@ WRDS + output defaults:
 - `WRDS_PASSWORD`: if present and no WRDS `.pgpass` entry exists, `db2pq` can offer to save it to `.pgpass`
 - `DATA_DIR`: base directory where Parquet files are written
 - `DB2PQ_ENGINE`: default export engine (`duckdb` or `adbc`)
+- `DB2PQ_ARCHIVE`: set to `1` to archive files replaced by `db2pq update`
 - `DB2PQ_NONINTERACTIVE`: set to `1` to disable Python credential prompts
 
 For example, a project's `.env` might contain these two lines.
@@ -92,7 +93,7 @@ securely and save it for future connections. For compatibility with the Tidy
 Finance Python setup, `db2pq` also recognizes `WRDS_USER` and can offer to
 copy `WRDS_PASSWORD` into `.pgpass`.
 
-For unattended Python runs,
+`db2pq update` never prompts for credentials. For unattended Python runs,
 set `DB2PQ_NONINTERACTIVE=1` in the project's `.env` or export it if the
 project leaves it unset. A missing WRDS username or password raises a
 `ValueError` before the download starts. Run once with prompts enabled
@@ -111,7 +112,7 @@ db2pq inventory --schema crsp
 db2pq check crsp.dsf comp.funda --json
 ```
 
-- `doctor` reports the data directory, engine and prompt settings and whether
+- `doctor` reports the data directory, engine, archive and prompt settings and whether
   WRDS credentials are configured. It does not test a login.
 - `inventory` (also called `status`) lists active Parquet files. Omit
   `--schema` to include all schemas.
@@ -130,6 +131,46 @@ All three commands accept `--data-dir PATH` to override `DATA_DIR` and
 Reports go to standard output, including a failed check. Errors with exit
 code `2` go to standard error, as a JSON object with an `error` field
 when `--json` is set.
+
+## Update Parquet files from the command line
+
+`db2pq update` uses WRDS by default. Set `WRDS_ID` and configure the
+PostgreSQL password file first. To use another PostgreSQL database, pass
+`--database NAME` and set `PGHOST`, `PGPORT` and `PGUSER` as needed.
+
+```bash
+db2pq update crsp.msf
+db2pq update crsp.msf crsp.msi --archive --json
+db2pq update crsp.msf --database research --data-dir ./local --dry-run
+```
+
+The command compares the source date with the date in the local file.
+`--force` bypasses this comparison. `--archive` saves the previous file
+before replacement. `--dry-run` checks local destinations without logging
+in or writing files. It cannot tell whether a newer source is available.
+
+To archive by default, put `DB2PQ_ARCHIVE=1` in your project's `.env` or
+export it in the shell. Archiving is off if unset. Use `--archive` or
+`--no-archive` to override the setting for one command. The Python API
+continues to use its `archive=` argument.
+
+To export a sample, give it a separate name or data directory.
+
+```bash
+db2pq update comp.funda --keep '^(gvkey|datadate|at|sale)$' --obs 1000 \
+    --alt-table-name funda_sample
+```
+
+`--keep` and `--drop` take regular expressions. Repeat `--col-type` for
+each type override, e.g. `--col-type lpermno=int32 --col-type lpermco=int32`.
+Use `db2pq update --help` for all options.
+
+The command never prompts. Exit code `0` means every table was written or
+already current (`up_to_date`), or every dry-run destination passed.
+A missing table, unknown source date, empty result or unreadable destination
+gives code `1` after processing the remaining tables. Code `2` stops the
+command on an error. The JSON report includes the effective archive
+setting and the outcome for each completed table.
 
 ## Inspect local files from Python
 
