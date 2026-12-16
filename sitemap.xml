@@ -2,162 +2,162 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://iangow.github.io/db2pq/reference/files.paths.pq_list_files.html</loc>
-    <lastmod>2026-12-16T17:12:25.459Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.634Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.db_schema_to_pq.html</loc>
-    <lastmod>2026-12-16T17:12:25.415Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.580Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/config.get_default_engine.html</loc>
-    <lastmod>2026-12-16T17:12:25.475Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.652Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/files.parquet.pq_restore.html</loc>
-    <lastmod>2026-12-16T17:12:25.470Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.647Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.wrds_update_pq.html</loc>
-    <lastmod>2026-12-16T17:12:25.420Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.587Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/files.parquet.pq_remove.html</loc>
-    <lastmod>2026-12-16T17:12:25.472Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.649Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/postgres.schema.wrds_get_tables.html</loc>
-    <lastmod>2026-12-16T17:12:25.453Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.629Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.db_to_pq.html</loc>
-    <lastmod>2026-12-16T17:12:25.398Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.561Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.pg_update_pq.html</loc>
-    <lastmod>2026-12-16T17:12:25.401Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.564Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.wrds_pg_to_pq.html</loc>
-    <lastmod>2026-12-16T17:12:25.406Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.572Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/inventory.pq_check.html</loc>
-    <lastmod>2026-12-16T17:12:25.462Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.638Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/postgres.comments.set_table_comment.html</loc>
-    <lastmod>2026-12-16T17:12:25.457Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.632Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/postgres.update.pq_to_pg.html</loc>
-    <lastmod>2026-12-16T17:12:25.442Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.616Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/files.parquet.pq_archive.html</loc>
-    <lastmod>2026-12-16T17:12:25.467Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.644Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/installation.html</loc>
-    <lastmod>2026-12-16T17:11:59.633Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.279Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/pg-to-pq.html</loc>
-    <lastmod>2026-12-16T17:11:59.634Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.279Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/pg-to-pg.html</loc>
-    <lastmod>2026-12-16T17:11:59.634Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.279Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/wrds-to-pg.html</loc>
-    <lastmod>2026-12-16T17:11:59.634Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.280Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/authentication.html</loc>
-    <lastmod>2026-12-16T17:11:59.632Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.276Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/pq-to-pg.html</loc>
-    <lastmod>2026-12-16T17:11:59.634Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.279Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/cli.html</loc>
-    <lastmod>2026-12-16T17:11:59.632Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.276Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/index.html</loc>
-    <lastmod>2026-12-16T17:11:59.633Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.278Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/wrds-to-pq.html</loc>
-    <lastmod>2026-12-16T17:11:59.634Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.280Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/using-parquet-with-polars.html</loc>
-    <lastmod>2026-12-16T17:11:59.634Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.279Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/data-management.html</loc>
-    <lastmod>2026-12-16T17:11:59.632Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.276Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/parquet-utilities-examples.html</loc>
-    <lastmod>2026-12-16T17:11:59.634Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.279Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/web-query.html</loc>
-    <lastmod>2026-12-16T17:11:59.634Z</lastmod>
+    <lastmod>2026-12-16T17:18:38.280Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/ibis.ibis_to_pq.html</loc>
-    <lastmod>2026-12-16T17:12:25.426Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.593Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/postgres.schema.db_schema_tables.html</loc>
-    <lastmod>2026-12-16T17:12:25.451Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.626Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/postgres.update.wrds_update_pg.html</loc>
-    <lastmod>2026-12-16T17:12:25.438Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.611Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/postgres.update.pq_update_pg.html</loc>
-    <lastmod>2026-12-16T17:12:25.446Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.621Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.wrds_pg_to_pg.html</loc>
-    <lastmod>2026-12-16T17:12:25.436Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.607Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/index.html</loc>
-    <lastmod>2026-12-16T17:12:25.383Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.545Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.db_to_pg.html</loc>
-    <lastmod>2026-12-16T17:12:25.431Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.601Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/inventory.pq_inventory.html</loc>
-    <lastmod>2026-12-16T17:12:25.460Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.636Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/files.parquet.pq_last_modified.html</loc>
-    <lastmod>2026-12-16T17:12:25.465Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.641Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/config.set_default_engine.html</loc>
-    <lastmod>2026-12-16T17:12:25.473Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.651Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.wrds_sql_to_pq.html</loc>
-    <lastmod>2026-12-16T17:12:25.410Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.576Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/postgres.update.process_sql.html</loc>
-    <lastmod>2026-12-16T17:12:25.449Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.623Z</lastmod>
   </url>
   <url>
     <loc>https://iangow.github.io/db2pq/reference/core.wrds_update_schema.html</loc>
-    <lastmod>2026-12-16T17:12:25.422Z</lastmod>
+    <lastmod>2026-12-16T17:18:45.589Z</lastmod>
   </url>
 </urlset>

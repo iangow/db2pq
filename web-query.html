@@ -549,7 +549,7 @@ Figure&nbsp;1: WRDS web query results page after submitting a query
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> curcd <span class="kw">IN</span> (<span class="st">'USD'</span>, <span class="st">'CAD'</span>)</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> costat <span class="kw">IN</span> (<span class="st">'A'</span>, <span class="st">'I'</span>);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Now, I can run the following Python code (<code>query</code> is just copy-pasted from above):</p>
-<div id="7133e1e8" class="cell">
+<div id="9cc8f829" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">%%</span>time</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> db2pq <span class="im">import</span> wrds_sql_to_pq</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -572,7 +572,7 @@ Figure&nbsp;1: WRDS web query results page after submitting a query
 </div>
 <p>Now I have a file that I can load into Python or R or whatever modern data analysis package I might be using.</p>
 <p>Note that as an alternative to using <code>wrds_sql_to_pq</code>, I could just choose to get the entire table. In this case, it might be simpler to refer to <code>comp_na_daily_all.funda</code> using its alias <code>comp.funda</code> (this facilitates reproducibility for some WRDS tables). Because I am getting more data, this will take longer. In this second case, I will have used the web query simply to identify the table I want to download.</p>
-<div id="c0dc37ea" class="cell">
+<div id="5c9e3977" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> db2pq <span class="im">import</span> wrds_update_pq</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>wrds_update_pq(<span class="st">"funda"</span>, <span class="st">"comp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

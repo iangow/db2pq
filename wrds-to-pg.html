@@ -560,10 +560,10 @@ PGPORT=5432</code></pre>
 <pre class="text"><code>PGHOST=localhost
 PGDATABASE=analytics
 PGUSER=postgres</code></pre>
-<div id="f7ab83b2" class="cell">
+<div id="1dadc535" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> db2pq <span class="im">import</span> wrds_update_pg</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="99056c84" class="cell">
+<div id="6e707c85" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>wrds_update_pg(table_name<span class="op">=</span><span class="st">"company"</span>, schema<span class="op">=</span><span class="st">"comp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
@@ -576,7 +576,7 @@ PGUSER=postgres</code></pre>
 <section id="correcting-data-types" class="level4">
 <h4 class="anchored" data-anchor-id="correcting-data-types">Correcting data types</h4>
 <p>This is helpful for tables such as <code>crsp.ccmxpf_lnkhist</code>, where identifier-like variables are stored on WRDS as floating-point values: (For more on <code>crsp.ccmxpf_lnkhist</code>, see <a href="https://iangow.github.io/far_book/identifiers.html#sec-ccm">Chapter 7</a> of <em>Empirical Research in Accounting: Tools and Methods</em>.)</p>
-<div id="feb93875" class="cell">
+<div id="077ae743" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>wrds_update_pg(<span class="st">"ccmxpf_lnkhist"</span>, <span class="st">"crsp"</span>,</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    col_types<span class="op">=</span>{<span class="st">"lpermno"</span>: <span class="st">"integer"</span>, <span class="st">"lpermco"</span>: <span class="st">"integer"</span>},</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -586,7 +586,7 @@ PGUSER=postgres</code></pre>
 <h4 class="anchored" data-anchor-id="setting-time-zones">Setting time zones</h4>
 <p>Some WRDS tables use <code>timestamp without time zone</code> fields where the intended time zone is known from context. The <code>tz=</code> argument lets you tell <code>wrds_update_pg()</code> how those timestamps should be interpreted before loading them into PostgreSQL.</p>
 <p>For WRDS Call Report data, for example, Eastern time may be the right choice:</p>
-<div id="f490fa33" class="cell">
+<div id="a4376a08" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>wrds_update_pg(<span class="st">"wrds_call_rcfa_1"</span>, <span class="st">"bank"</span>,</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    tz<span class="op">=</span><span class="st">"America/New_York"</span>,</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -600,7 +600,7 @@ PGUSER=postgres</code></pre>
 <h4 class="anchored" data-anchor-id="dropping-unwanted-variables">Dropping unwanted variables</h4>
 <p>Large WRDS tables sometimes contain many columns you do not need. The <code>drop=</code> argument can take either a list of column names or a regular expression.</p>
 <p>An Audit Analytics-style example where you compute a drop list first and then materialize the cleaned table:</p>
-<div id="213177c6" class="cell">
+<div id="11a927df" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>wrds_update_pg(</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    table_name<span class="op">=</span><span class="st">"feed55_auditor_ratification"</span>,</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    schema<span class="op">=</span><span class="st">"audit"</span>,</span>

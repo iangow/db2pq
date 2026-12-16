@@ -606,7 +606,7 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-e</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">db2pq</span> update crsp.msf crsp.msi <span class="at">--archive</span></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">db2pq</span> check crsp.msf crsp.msi <span class="at">--json</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For instructions you can supply to a coding agent, see the <a href="llms.txt">plain-text guide</a>.</p>
+<p>From version 0.4.1, <code>db2pq guide</code> prints the <a href="llms.txt">plain-text guide for coding agents</a> bundled with your installation. It works offline. The <code>agent_guide</code> field in <code>db2pq doctor --json</code> gives the command to run.</p>
 
 
 </section>

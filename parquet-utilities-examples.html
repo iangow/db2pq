@@ -592,13 +592,13 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <section id="archive-the-currently-active-file" class="level2">
 <h2 class="anchored" data-anchor-id="archive-the-currently-active-file">Archive the currently active file</h2>
 <p>You can archive a file manually even outside an update workflow.</p>
-<div id="e3f4f95f" class="cell">
+<div id="533ba89d" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> db2pq <span class="im">import</span> pq_archive</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>pq_archive(table_name<span class="op">=</span><span class="st">"funda"</span>, schema<span class="op">=</span><span class="st">"comp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Or archive an exact file path:</p>
-<div id="16f55fc4" class="cell">
+<div id="f4cb95a7" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>company <span class="op">=</span> Path.home() <span class="op">/</span> <span class="st">"Dropbox/pq_data/comp/company.parquet"</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>company_archive <span class="op">=</span> pq_archive(file_name<span class="op">=</span>company)</span>
@@ -609,7 +609,7 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <section id="restore-an-archived-vintage" class="level2">
 <h2 class="anchored" data-anchor-id="restore-an-archived-vintage">Restore an archived vintage</h2>
 <p>To promote an archived file back into the active schema directory:</p>
-<div id="2c59c120" class="cell">
+<div id="5f24e972" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> db2pq <span class="im">import</span> pq_restore</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>archive_files <span class="op">=</span> pq_list_files(<span class="st">"comp"</span>, archive<span class="op">=</span><span class="va">True</span>)</span>
@@ -623,19 +623,19 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <section id="remove-a-file-explicitly" class="level2">
 <h2 class="anchored" data-anchor-id="remove-a-file-explicitly">Remove a file explicitly</h2>
 <p>Use <code>pq_remove()</code> when you want to delete an active or archived file rather than archive it.</p>
-<div id="3c73a103" class="cell">
+<div id="a6a8ec81" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> db2pq <span class="im">import</span> pq_remove</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>pq_remove(table_name<span class="op">=</span><span class="st">"dsi"</span>, schema<span class="op">=</span><span class="st">"crsp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Of course, I probably want that file, so let me use <code>wrds_update_pq()</code> to recover it!</p>
-<div id="486f513e" class="cell">
+<div id="013acce0" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> db2pq <span class="im">import</span> wrds_update_pq</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>wrds_update_pq(table_name<span class="op">=</span><span class="st">"dsi"</span>, schema<span class="op">=</span><span class="st">"crsp"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>To remove an archived file:</p>
-<div id="d8d95bd0" class="cell">
+<div id="9973a4f2" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>pq_remove(</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    table_name<span class="op">=</span><span class="st">"funda_20260331T060000Z"</span>,</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    schema<span class="op">=</span><span class="st">"comp"</span>,</span>
@@ -643,10 +643,10 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Or remove a file by exact path:</p>
-<div id="0a0f910d" class="cell">
+<div id="4a77ad0f" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>company_archive</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="b911fd2e" class="cell">
+<div id="60ba2080" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>pq_remove(file_name<span class="op">=</span>company_archive)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
