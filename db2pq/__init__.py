@@ -11,7 +11,7 @@ _PUBLIC_EXPORTS = [
     "pq_restore", "pq_remove", "db_schema_tables", "wrds_get_tables",
     "wrds_update_pg", "pq_to_pg", "pq_update_pg", "process_sql",
     "set_table_comment", "close_adbc_cached", "set_default_engine",
-    "get_default_engine", "pq_inventory", "pq_check",
+    "get_default_engine", "pq_inventory", "pq_check", "UpdateResult",
 ]
 
 
@@ -45,6 +45,8 @@ def _load_generated_public_api() -> bool:
 
 
 if not _load_generated_public_api():
+    from .results import UpdateResult
+
     db_to_pq = _lazy_export(".core", "db_to_pq")
     pg_update_pq = _lazy_export(".core", "pg_update_pq")
     db_to_pg = _lazy_export(".core", "db_to_pg")

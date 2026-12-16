@@ -146,8 +146,16 @@ WRDS source appears newer than the existing Parquet file:
 ```python
 from db2pq import wrds_update_pq
 
-wrds_update_pq("dsi", "crsp")
+result = wrds_update_pq("dsi", "crsp")
+if result.status not in {"written", "up_to_date"}:
+    raise RuntimeError(f"Could not refresh crsp.dsi ({result.status})")
 ```
+
+`wrds_update_pq()` returns an `UpdateResult`. The example above continues
+if the export wrote a file or the local copy was already up to date.
+The other possible statuses are `"missing_table"`, `"unknown_source_date"`
+and `"no_rows"`. To get the previous return value, use `result.path`.
+It holds the path as a string if the export wrote a file and `None` otherwise.
 
 Use `wrds_pg_to_pq()` when you want a direct export without the update check:
 
@@ -230,8 +238,8 @@ Related helpers:
 Use this path when the source table is already in your local PostgreSQL
 database, including tables created by `wrds_update_pg()`.
 
-`pg_update_pq()` mirrors the behavior of `wrds_update_pq()` but reads from the
-local PostgreSQL source:
+`pg_update_pq()` applies the same date comparison to a local PostgreSQL
+source. It returns the path of the file it wrote or `None` if it wrote nothing.
 
 ```python
 from db2pq import pg_update_pq

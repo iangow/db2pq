@@ -83,6 +83,32 @@ In this way, the web query can offer a practical way to move from the WRDS websi
 
 The `wrds_update_pq()` function accepts additional optional arguments that allow more refined handling of data.
 
+### Checking the outcome in a script
+
+Suppose a script needs a current copy of `comp.company`.
+It can proceed if the file was already up to date, but it should stop if the source table is missing.
+`wrds_update_pq()` returns an `UpdateResult` with two attributes, `status` and `path`.
+
+```python
+from db2pq import wrds_update_pq
+
+result = wrds_update_pq("company", "comp")
+if result.status not in {"written", "up_to_date"}:
+    raise RuntimeError(f"Could not refresh comp.company ({result.status})")
+```
+
+| `result.status` | What happened | `result.path` |
+|---|---|---|
+| `"written"` | The export wrote a Parquet file. | Path as a string |
+| `"up_to_date"` | The local file's source date was at least as recent as the WRDS date. | `None` |
+| `"missing_table"` | The table did not exist on WRDS. | `None` |
+| `"unknown_source_date"` | The source date was missing or could not be parsed. | `None` |
+| `"no_rows"` | The query returned no rows. | `None` |
+
+With `force=True`, the function skips the date comparison and reports the outcome of the export.
+Connection and query errors still raise exceptions.
+If a script used the path or `None` returned by earlier versions of `wrds_update_pq()`, use `result.path` to get the same value.
+
 ### Cleaning the data
 
 Some times WRDS data aren't in exactly the right form.

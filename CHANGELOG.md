@@ -19,6 +19,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
+- **Breaking change.** `wrds_update_pq()` now returns an `UpdateResult`.
+  Use `result.status` to distinguish the five outcomes and `result.path`
+  to get the previous path or `None` ([#13](https://github.com/iangow/db2pq/issues/13)).
 - Moved Ibis and its pandas dependency to the `ibis` extra. Install
   `db2pq[ibis]` to work with Ibis expressions. Multi-file summaries from
   `pq_last_modified()` retain their pandas output when pandas is available

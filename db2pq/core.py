@@ -1,8 +1,7 @@
 from time import gmtime, strftime
 from pathlib import Path
 
-
-_MODIFIED_DEFAULT = object()
+from .results import UpdateResult
 
 
 def _resolve_numeric_mode(engine: str, numeric_mode: str | None) -> str | None:
@@ -898,13 +897,11 @@ def _update_pq(
     schema,
     source_kind,
     source_comment,
-    update_callable,
     data_dir=None,
     force=False,
     alt_table_name=None,
-    modified=_MODIFIED_DEFAULT,
     **update_kwargs,
-):
+) -> UpdateResult:
     from .files.parquet import get_modified_pq
     from .files.paths import get_pq_file
     from .sync.modified import modified_info, update_available
@@ -925,31 +922,27 @@ def _update_pq(
             "because the source table has no parseable last-modified comment."
         )
         print("Set `force=True` to export the table anyway.")
-        return
+        return UpdateResult("unknown_source_date")
     elif not update_available(src=src_mod, dst=pq_mod):
         print(f"{schema}.{alt_table_name} already up to date.")
-        return
+        return UpdateResult("up_to_date")
     else:
         print(f"Updated {schema}.{alt_table_name} is available.")
         print(f"Beginning file download at {get_now()} UTC.")
 
-    update_call = dict(
+    pq_file = db_to_pq(
         table_name=table_name,
         schema=schema,
         data_dir=data_dir,
         alt_table_name=alt_table_name,
         **update_kwargs,
     )
-    if modified is not _MODIFIED_DEFAULT:
-        update_call["modified"] = modified
-
-    pq_file = update_callable(**update_call)
     if pq_file is None:
         print(f"No file download completed at {get_now()} UTC (no rows returned).")
-    else:
-        print(f"Completed file download at {get_now()} UTC.")
+        return UpdateResult("no_rows")
 
-    return pq_file
+    print(f"Completed file download at {get_now()} UTC.")
+    return UpdateResult("written", pq_file)
 
 
 def pg_update_pq(
@@ -994,12 +987,11 @@ def pg_update_pq(
         port=port,
     )
 
-    return _update_pq(
+    result = _update_pq(
         table_name=table_name,
         schema=schema,
         source_kind="pg",
         source_comment=pg_comment,
-        update_callable=db_to_pq,
         data_dir=data_dir,
         force=force,
         alt_table_name=alt_table_name,
@@ -1024,6 +1016,8 @@ def pg_update_pq(
         archive=archive,
         archive_dir=archive_dir,
     )
+    return result.path
+
 
 def wrds_update_pq(
     table_name,
@@ -1052,7 +1046,7 @@ def wrds_update_pq(
     use_sas=False,
     archive=False,
     archive_dir=None,
-):
+) -> UpdateResult:
     """Export a table from the WRDS PostgreSQL database to a Parquet file.
 
     Parameters
@@ -1140,55 +1134,59 @@ def wrds_update_pq(
     use_sas : bool
         Should update get table comments from SAS data file.
         If False, then updated string comes from WRDS PostgreSQL table comment.
-    
+
     Returns
     -------
-    pq_file : str
-        Name of parquet file created.
-    
+    UpdateResult
+        ``result.path`` is the path of the file written as a string, or
+        ``None`` if no file was written. The possible values of ``result.status`` are
+        ``"written"``, ``"up_to_date"``, ``"missing_table"``,
+        ``"unknown_source_date"`` (missing or unparseable last-modified date)
+        or ``"no_rows"``. Exceptions still propagate to the caller.
+
     Examples
     ----------
-    >>> wrds_update_pq("dsi", "crsp")
-    >>> wrds_update_pq("feed21_bankruptcy_notification", "audit")
-    """                       
-    from .postgres.comments import get_wrds_comment
-    from .postgres.comments import get_wrds_conn
+    >>> result = wrds_update_pq("dsi", "crsp")
+    >>> print(result.status)
+    >>> if result.path is not None:
+    ...     print(result.path)
+    """
+    from .postgres.comments import get_wrds_comment, get_wrds_conn
     from .postgres.introspect import table_exists
+    from .postgres.wrds import WRDS_DB, WRDS_HOST, WRDS_PORT
     from .credentials import ensure_wrds_access
 
     wrds_id = ensure_wrds_access(wrds_id)
-        
-    if not sas_schema:
-        sas_schema = schema
-
-    if not alt_table_name:
-        alt_table_name = table_name
 
     with get_wrds_conn(wrds_id) as conn:
         if not table_exists(conn, schema, table_name):
             print(f"Table with name {table_name} does not exist.")
-            return None
-                
+            return UpdateResult("missing_table")
+
     wrds_comment = get_wrds_comment(
         table_name=table_name,
         schema=schema,
         wrds_id=wrds_id,
         use_sas=use_sas,
-        sas_schema=sas_schema,
+        sas_schema=sas_schema or schema,
         encoding=encoding,
     )
-           
+
     wrds_kind = "wrds_sas" if use_sas else "wrds_pg"
+    # Export directly after the existence check so only an empty query
+    # can return None from the writer.
     update_kwargs = dict(
         table_name=table_name,
         schema=schema,
         source_kind=wrds_kind,
         source_comment=wrds_comment,
-        update_callable=wrds_pg_to_pq,
         data_dir=data_dir,
         force=force,
         alt_table_name=alt_table_name,
-        wrds_id=wrds_id,
+        user=wrds_id,
+        host=WRDS_HOST,
+        database=WRDS_DB,
+        port=WRDS_PORT,
         col_types=col_types,
         row_group_size=row_group_size,
         obs=obs,
@@ -1210,7 +1208,8 @@ def wrds_update_pq(
         update_kwargs["modified"] = wrds_comment
 
     return _update_pq(**update_kwargs)
-    
+
+
 def get_now():
     return strftime("%Y-%m-%d %H:%M:%S", gmtime())
             

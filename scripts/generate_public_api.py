@@ -63,11 +63,13 @@ def _call_args(sig: inspect.Signature) -> str:
 def _generate_wrapper(module_name: str, attr_name: str) -> str:
     target = getattr(import_module(f"db2pq{module_name}"), attr_name)
     sig = inspect.signature(target)
+    # Result types are imported by name in the generated module.
+    signature = str(sig).replace("db2pq.results.", "")
     call_args = _call_args(sig)
     doc = inspect.getdoc(target) or ""
     doc_literal = repr(doc)
     return (
-        f"def {attr_name}{sig}:\n"
+        f"def {attr_name}{signature}:\n"
         f"    _impl = _load_impl({module_name!r}, {attr_name!r})\n"
         f"    return _impl({call_args})\n"
         f"{attr_name}.__doc__ = {doc_literal}\n"
@@ -83,6 +85,8 @@ def main() -> None:
         "\n",
         "from importlib import import_module\n",
         "\n",
+        "from .results import UpdateResult\n",
+        "\n",
         "\n",
         "def _load_impl(module_name: str, attr_name: str):\n",
         '    module = import_module(module_name, "db2pq")\n',
@@ -95,7 +99,7 @@ def main() -> None:
         lines.append(_generate_wrapper(module_name, attr_name))
 
     exported_names = ", ".join(repr(name) for _, name in EXPORTS)
-    lines.append(f"__all__ = [{exported_names}]\n")
+    lines.append(f"__all__ = [{exported_names}, 'UpdateResult']\n")
 
     out = Path(__file__).resolve().parents[1] / "db2pq" / "_public_api.py"
     with tempfile.NamedTemporaryFile("w", dir=out.parent, delete=False) as tmp:

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from db2pq import UpdateResult
+
 
 def test_db_to_pq_defaults_modified_from_table_comment(monkeypatch, tmp_path):
     import db2pq.core as core_mod
@@ -138,11 +140,13 @@ def test_wrds_update_pq_uses_default_table_comment_metadata_when_not_using_sas(m
         "db2pq.postgres.comments.get_wrds_comment",
         lambda **kwargs: "WRDS table comment (Updated 2026-04-01)",
     )
-    monkeypatch.setattr(core_mod, "_update_pq", lambda **kwargs: seen.update(kwargs) or "ok")
+    monkeypatch.setattr(
+        core_mod, "_update_pq", lambda **kwargs: seen.update(kwargs) or UpdateResult("written", "ok")
+    )
 
     result = core_mod.wrds_update_pq("mcti_corr", "crsp", rename={"permno": "perm_id"})
 
-    assert result == "ok"
+    assert result == UpdateResult("written", "ok")
     assert seen["source_comment"] == "WRDS table comment (Updated 2026-04-01)"
     assert "modified" not in seen
     assert seen["rename"] == {"permno": "perm_id"}
@@ -168,10 +172,12 @@ def test_wrds_update_pq_overrides_metadata_when_using_sas(monkeypatch):
         "db2pq.postgres.comments.get_wrds_comment",
         lambda **kwargs: "Last modified: 2026-04-01",
     )
-    monkeypatch.setattr(core_mod, "_update_pq", lambda **kwargs: seen.update(kwargs) or "ok")
+    monkeypatch.setattr(
+        core_mod, "_update_pq", lambda **kwargs: seen.update(kwargs) or UpdateResult("written", "ok")
+    )
 
     result = core_mod.wrds_update_pq("mcti_corr", "crsp", use_sas=True)
 
-    assert result == "ok"
+    assert result == UpdateResult("written", "ok")
     assert seen["source_comment"] == "Last modified: 2026-04-01"
     assert seen["modified"] == "Last modified: 2026-04-01"

@@ -119,7 +119,7 @@ def test_wrds_update_pg_returns_false_when_source_table_missing(monkeypatch, cap
     assert "Table with name mcti_corr does not exist." in out
 
 
-def test_wrds_update_pq_returns_none_when_source_table_missing(monkeypatch, capsys):
+def test_wrds_update_pq_reports_missing_source_table(monkeypatch, capsys):
     import db2pq.core as core_mod
     import db2pq.credentials as credentials_mod
 
@@ -135,11 +135,13 @@ def test_wrds_update_pq_returns_none_when_source_table_missing(monkeypatch, caps
     monkeypatch.setattr("db2pq.postgres.introspect.table_exists", lambda conn, schema, table: False)
     monkeypatch.setattr(
         core_mod,
-        "wrds_pg_to_pq",
+        "db_to_pq",
         lambda *args, **kwargs: "unexpected",
     )
 
-    assert wrds_update_pq("mcti_corr", "crsp") is None
+    result = wrds_update_pq("mcti_corr", "crsp")
+    assert result.status == "missing_table"
+    assert result.path is None
 
     out = capsys.readouterr().out
     assert "Table with name mcti_corr does not exist." in out
