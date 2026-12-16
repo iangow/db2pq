@@ -1,9 +1,10 @@
 ---
 title: db2pq
+description-meta: "Export PostgreSQL and WRDS data to Parquet with Python and keep local copies up to date."
 ---
 
 ::: {.hero}
-`db2pq` is a Python package for primarily built to support Parquet-centered workflows using data sourced from PostgreSQL databases.
+`db2pq` is a Python package for exporting data from PostgreSQL databases to Parquet files.
 The original focus was on data from the PostgreSQL database offered by Wharton Research Data Services (WRDS).
 
 `db2pq` is designed for practical research workflows: move data out of PostgreSQL data sources (including WRDS), keep local Parquet copies current, and work with those files using tools like Polars, pandas, or R.
@@ -11,13 +12,14 @@ The original focus was on data from the PostgreSQL database offered by Wharton R
 ::: {.quick-links}
 [Installation](installation.qmd)
 [API Reference](reference/index.qmd)
+[GitHub](https://github.com/iangow/db2pq)
 :::
 :::
 
 ::: {.hero}
 ## Working with WRDS data
 
-While `db2pq` supports any PostgreSQL database as a source for creating Parquet files, much of its functionaliy is adapted working with data from the WRDS PostgreSQL database.
+While `db2pq` supports any PostgreSQL database as a source for creating Parquet files, much of its functionality is tailored to the WRDS PostgreSQL database.
 The functions here support two primary workflows: either moving WRDS data sets into a local Parquet repository or moving them into a local PostgreSQL database.
 Once data are in Parquet, you can work with them directly using tools such as Polars or DuckDB in both Python and R.
 

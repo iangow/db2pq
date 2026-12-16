@@ -9,7 +9,19 @@ metadata-files:
 
 website:
   title: db2pq
+  site-url: https://iangow.github.io/db2pq/
   google-analytics: "G-956NJDFV4Z"
+  page-footer:
+    left: "[MIT license](https://github.com/iangow/db2pq/blob/main/LICENSE)"
+    right:
+      - text: PyPI
+        href: https://pypi.org/project/db2pq/
+      - text: Changelog
+        href: https://github.com/iangow/db2pq/blob/main/CHANGELOG.md
+      - text: Issue tracker
+        href: https://github.com/iangow/db2pq/issues
+      - text: Contributing
+        href: https://github.com/iangow/db2pq/blob/main/CONTRIBUTING.md
 
 format:
   html:
@@ -28,6 +40,10 @@ quartodoc:
   sidebar:
     file: reference/_sidebar.yml
     collapse-level: 1
+    tools:
+      - icon: github
+        text: db2pq on GitHub
+        href: https://github.com/iangow/db2pq
     contents:
       - text: Home
         href: index.qmd
