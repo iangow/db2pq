@@ -32,13 +32,13 @@ The related API pages are:
 
 ## Setup
 
-The executable examples below assume access to a local Parquet repository with
-at least one known schema and table. Adjust these values to match your local
-setup before rendering if needed.
+The examples use a local Parquet repository. Adjust the schema, table
+and file paths before running them. The archive, restore and removal
+examples change files, so try them on a separate copy.
 
 ```{python}
+#| eval: false
 #| label: parquet-utils-setup
-#| echo: false
 #| warning: false
 #| message: false
 from pathlib import Path
@@ -51,6 +51,7 @@ from db2pq import pq_last_modified, pq_list_files
 Start by listing the Parquet tables available in a schema.
 
 ```{python}
+#| eval: false
 #| label: parquet-utils-list-schema
 #| warning: false
 pq_list_files("comp")
@@ -59,6 +60,7 @@ pq_list_files("comp")
 If you want to inspect the archive directory instead:
 
 ```{python}
+#| eval: false
 #| label: parquet-utils-list-archive
 #| warning: false
 pq_list_files("comp", archive=True)
@@ -68,6 +70,7 @@ If your project uses a repository outside the default `DATA_DIR`, pass
 `data_dir` explicitly.
 
 ```{python}
+#| eval: false
 #| label: parquet-utils-list-explicit-dir
 #| warning: false
 pq_list_files("ff", data_dir="~/Dropbox/pq_data")
@@ -108,6 +111,7 @@ inventory = pl.DataFrame(rows, infer_schema_length=None)
 Use `pq_last_modified()` to inspect the embedded metadata on the active file.
 
 ```{python}
+#| eval: false
 #| label: parquet-utils-active-vintage
 #| warning: false
 pq_last_modified(table_name="dsf", schema="crsp")
@@ -119,6 +123,7 @@ represents before starting analysis.
 You can also inspect a specific file path directly:
 
 ```{python}
+#| eval: false
 #| label: parquet-utils-explicit-file
 #| warning: false
 dsf_v2 = Path.home() / "Dropbox/pq_data/crsp/dsf_v2.parquet"
@@ -132,6 +137,7 @@ If you archive replaced files, you can ask for the archived versions of a
 table:
 
 ```{python}
+#| eval: false
 #| label: parquet-utils-archived-vintages
 #| warning: false
 pq_last_modified(table_name="funda", schema="comp", archive=True)
@@ -144,6 +150,7 @@ dictionaries across environments.
 To inspect all archived files for a schema:
 
 ```{python}
+#| eval: false
 #| label: parquet-utils-schema-archive-summary
 #| warning: false
 pq_last_modified(schema="comp", archive=True)
@@ -154,7 +161,7 @@ pq_last_modified(schema="comp", archive=True)
 You can archive a file manually even outside an update workflow.
 
 ```{python}
-#| eval: true
+#| eval: false
 from db2pq import pq_archive
 
 pq_archive(table_name="funda", schema="comp")
@@ -163,7 +170,7 @@ pq_archive(table_name="funda", schema="comp")
 Or archive an exact file path:
 
 ```{python}
-#| eval: true
+#| eval: false
 company = Path.home() / "Dropbox/pq_data/comp/company.parquet"
 
 company_archive = pq_archive(file_name=company)
@@ -179,7 +186,7 @@ running an experimental refresh or downstream transformation.
 To promote an archived file back into the active schema directory:
 
 ```{python}
-#| eval: true
+#| eval: false
 from db2pq import pq_restore
 
 archive_files = pq_list_files("comp", archive=True)
@@ -199,7 +206,7 @@ Use `pq_remove()` when you want to delete an active or archived file rather
 than archive it.
 
 ```{python}
-#| eval: true
+#| eval: false
 from db2pq import pq_remove
 
 pq_remove(table_name="dsi", schema="crsp")
@@ -208,7 +215,7 @@ pq_remove(table_name="dsi", schema="crsp")
 Of course, I probably want that file, so let me use `wrds_update_pq()` to recover it!
 
 ```{python}
-#| eval: true
+#| eval: false
 from db2pq import wrds_update_pq
 
 wrds_update_pq(table_name="dsi", schema="crsp")
@@ -228,6 +235,7 @@ pq_remove(
 Or remove a file by exact path:
 
 ```{python}
+#| eval: false
 company_archive
 ```
 

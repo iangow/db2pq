@@ -116,7 +116,7 @@ For local docs iteration, prefer:
 
 ```bash
 uv run --extra docs quartodoc build --config docs/_quarto.yml --watch
-uv run --extra docs quarto preview docs
+uv run --extra docs quarto preview docs --no-execute
 ```
 
 These `uv` commands resolve `db2pq` from the local editable checkout, so docs

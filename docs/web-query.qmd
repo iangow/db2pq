@@ -78,6 +78,7 @@ WHERE datadate BETWEEN DATE '2010-01-01' AND DATE '2026-04-30'
 Now, I can run the following Python code (`query` is just copy-pasted from above):
 
 ```{python}
+#| eval: false
 %%time
 from db2pq import wrds_sql_to_pq
 

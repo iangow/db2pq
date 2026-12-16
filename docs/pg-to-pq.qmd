@@ -21,6 +21,7 @@ PGUSER=postgres
 ```
 
 ```{python}
+#| eval: false
 from db2pq import db_to_pq, pg_update_pq
 ```
 

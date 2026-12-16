@@ -35,6 +35,7 @@ A good place to start with `wrds_update_pq()` is with a smaller table, such as `
 Two lines of Python code are enough to get you started.
 
 ```{python}
+#| eval: false
 from db2pq import wrds_update_pq
 
 wrds_update_pq("company", "comp")

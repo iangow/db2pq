@@ -101,10 +101,12 @@ PGUSER=postgres
 ```
 
 ```{python}
+#| eval: false
 from db2pq import wrds_update_pg
 ```
 
 ```{python}
+#| eval: false
 wrds_update_pg(table_name="company", schema="comp")
 ```
 
@@ -127,6 +129,7 @@ identifier-like variables are stored on WRDS as floating-point values:
 of *Empirical Research in Accounting: Tools and Methods*.)
 
 ```{python}
+#| eval: false
 wrds_update_pg("ccmxpf_lnkhist", "crsp",
     col_types={"lpermno": "integer", "lpermco": "integer"},
 )
@@ -142,6 +145,7 @@ be interpreted before loading them into PostgreSQL.
 For WRDS Call Report data, for example, Eastern time may be the right choice:
 
 ```{python}
+#| eval: false
 wrds_update_pg("wrds_call_rcfa_1", "bank",
     tz="America/New_York",
 )
@@ -164,6 +168,7 @@ An Audit Analytics-style example where you compute a drop list first and then
 materialize the cleaned table:
 
 ```{python}
+#| eval: false
 wrds_update_pg(
     table_name="feed55_auditor_ratification",
     schema="audit",

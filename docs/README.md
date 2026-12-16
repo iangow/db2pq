@@ -40,9 +40,9 @@ From the repository root:
 ./scripts/build-docs.sh
 ```
 
-The build script uses `uv run --extra docs ...`, which means `quartodoc`,
-Jupyter execution, and imports of `db2pq` all resolve through the local
-editable checkout.
+The build script uses `uv run --extra docs` to generate the API reference
+from the local checkout. Quarto renders the examples without executing
+them. Some examples download data, replace tables or remove files.
 
 Then publish using
 
@@ -61,7 +61,7 @@ For local iteration:
 
 ```bash
 uv run --extra docs quartodoc build --config docs/_quarto.yml --watch
-uv run --extra docs quarto preview docs
+uv run --extra docs quarto preview docs --no-execute
 ```
 
 ## Content layout
