@@ -29,6 +29,63 @@ Two additional functions are:
 A final key function is `wrds_pg_to_pq()`, which exports one WRDS table to Parquet, but without the update logic of `wrds_update_pq()`.
 For most purposes, you should use `wrds_update_pq()` and not the lower-level `wrds_pg_to_pq()` function. 
 
+## Reusing the results of a SQL query
+
+By default, [`wrds_sql_to_pq()`](reference/core.wrds_sql_to_pq.qmd) runs the query each time you call it.
+For an annual extract, you may want to download each year just once or refresh it when WRDS updates a particular table.
+Version 0.5.0 adds two options for these cases.
+
+### Download only missing files
+
+Use `skip_existing=True` to resume an interrupted series of downloads.
+If the destination file exists, `db2pq` returns its path without opening the file, checking credentials or contacting WRDS.
+For example, this call writes `examples/dsi_2020.parquet` under `DATA_DIR` on the first run.
+
+```{python}
+#| eval: false
+from db2pq import wrds_sql_to_pq
+
+sql = """
+    SELECT date, vwretd
+    FROM crsp.dsi
+    WHERE date BETWEEN '2020-01-01' AND '2020-12-31'
+"""
+
+path = wrds_sql_to_pq(
+    sql, table_name="dsi_2020", schema="examples", skip_existing=True
+)
+```
+
+If you supply `alt_table_name`, the check uses that filename.
+
+### Check one WRDS source for updates
+
+Use `update_from="schema.table"` to tell `db2pq` which table determines when to refresh the extract.
+Here the source is `crsp.dsi` and the destination is still `examples/dsi_2020.parquet`.
+
+```{python}
+#| eval: false
+path = wrds_sql_to_pq(
+    sql, table_name="dsi_2020", schema="examples",
+    update_from="crsp.dsi", archive=True,
+)
+```
+
+Each call reads the update date in the WRDS PostgreSQL table comment.
+The query runs if the file is missing, its `last_modified` metadata has no usable date, or the WRDS date is newer.
+A successful export records the source comment in the Parquet metadata.
+An existing undated export therefore needs one initial refresh.
+If the named table has no usable update date, the function raises `ValueError` and leaves any existing file intact.
+
+Only the named table determines whether to refresh.
+If you change the SQL or need to pick up a revision to another input, omit both options for one run to execute the query unconditionally.
+You can also choose a different output name.
+Use `update_from` on its own, without `skip_existing=True` or a separate `modified` value.
+
+Both options return the path of the file written or reused.
+If a query returns no rows, the function returns `None` and preserves any existing file.
+With `archive=True`, the previous file is archived only when a replacement is ready.
+
 ## Using `wrds_update_pq()`
 
 ### An illustrative first run

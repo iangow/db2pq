@@ -274,6 +274,14 @@ wrds_sql_to_pq(
 )
 ```
 
+To [reuse a SQL export](https://iangow.github.io/db2pq/wrds-to-pq.html#reusing-the-results-of-a-sql-query), choose one of two options.
+
+- `skip_existing=True` returns the existing file's path without contacting WRDS.
+- `update_from="comp.funda"` checks the update date of that WRDS table and runs the query when the file is missing, undated or older than the source.
+
+Only the named table is checked.
+Omit both options to rerun a changed query or to pick up changes to other inputs.
+
 Common options on this path:
 
 - `where` to filter rows before export

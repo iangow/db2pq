@@ -542,6 +542,8 @@ def wrds_sql_to_pq(
     adbc_use_copy=None,
     archive=False,
     archive_dir=None,
+    skip_existing=False,
+    update_from=None,
 ):
     """Run a SQL query against WRDS PostgreSQL and write the result to Parquet.
 
@@ -558,9 +560,7 @@ def wrds_sql_to_pq(
         Schema name used for the output parquet directory layout.
 
     wrds_id : str
-        WRDS user ID used to access WRDS services. This parameter is required
-        and must be provided either explicitly or via the ``WRDS_ID``
-        environment variable.
+        WRDS account used for database access. Defaults to ``WRDS_ID``.
     data_dir : str
         Root directory of parquet data repository.
     row_group_size : int
@@ -583,38 +583,81 @@ def wrds_sql_to_pq(
         Explicitly enable or disable the PostgreSQL ADBC driver's ``COPY``
         optimization when ``engine="adbc"``.
 
+    archive : bool
+        Archive the previous file before replacing it.
+    archive_dir : str, optional
+        Archive directory under the output schema directory.
+    skip_existing : bool
+        If the destination file exists, return its path without checking
+        credentials, connecting to WRDS or reading the file.
+    update_from : str, optional
+        Check the update date of one WRDS table named ``"schema.table"``.
+        Run the SQL if the output is missing, its stored date is unknown,
+        or the source date is newer. Store the table comment in the
+        Parquet file's ``last_modified`` metadata. Changes to the SQL and
+        other tables are ignored. Incompatible with ``skip_existing=True``
+        and an explicit ``modified`` value.
+
     Returns
     -------
-    pq_file : str
-        Name of parquet file created.
+    pq_file : str or None
+        Path of the new or reused file, or ``None`` if the query returned no rows.
+
+    Raises
+    ------
+    ValueError
+        If the update options conflict, the source name is invalid, or
+        the named source has no usable update date.
     """
-    from pathlib import Path
-
     from .config import get_default_engine
-    from .credentials import ensure_wrds_access
-    from .files.parquet import pq_archive, write_record_batch_reader_to_parquet
     from .files.paths import parquet_paths, promote_temp_parquet
-    from .postgres.adbc import export_postgres_query_via_adbc
-    from .postgres.duckdb_pg import read_postgres_query
 
-    wrds_id = ensure_wrds_access(wrds_id)
-    uri = f"postgresql://{wrds_id}@wrds-pgdata.wharton.upenn.edu:9737/wrds"
+    if update_from is not None:
+        import re
 
-    if not alt_table_name:
-        alt_table_name = table_name
+        if skip_existing or modified is not None:
+            raise ValueError("update_from cannot be combined with skip_existing=True or modified")
+        if not isinstance(update_from, str) or not re.fullmatch(
+            r"[A-Za-z_][\w$]*\.[A-Za-z_][\w$]*", update_from
+        ):
+            raise ValueError("update_from must name one WRDS table as 'schema.table'")
 
     if engine is None:
         engine = get_default_engine()
-
     engine = engine.lower()
     if engine not in {"duckdb", "adbc"}:
         raise ValueError("engine must be either 'duckdb' or 'adbc'")
 
+    alt_table_name = alt_table_name or table_name
     _, pq_file, tmp_pq_file = parquet_paths(data_dir, schema, alt_table_name)
-    pq_file = Path(pq_file)
-    tmp_pq_file = Path(tmp_pq_file)
+    if skip_existing and pq_file.is_file():
+        return str(pq_file)
 
+    from .credentials import ensure_wrds_access
+    from .files.parquet import pq_archive, write_record_batch_reader_to_parquet
+    from .postgres.wrds import get_wrds_uri
+
+    wrds_id = ensure_wrds_access(wrds_id)
+    if update_from is not None:
+        from .files.parquet import get_modified_pq
+        from .postgres.comments import get_wrds_comment
+        from .sync.modified import modified_info, update_available
+
+        source_schema, source_table = update_from.split(".")
+        modified = get_wrds_comment(
+            table_name=source_table, schema=source_schema, wrds_id=wrds_id
+        )
+        src = modified_info("wrds_pg", modified)
+        if src.dt is None:
+            raise ValueError(f"No usable WRDS update date for {update_from}")
+        dst = modified_info("pq", get_modified_pq(pq_file))
+        if not update_available(src=src, dst=dst):
+            return str(pq_file)
+
+    uri = get_wrds_uri(wrds_id)
     if engine == "adbc":
+        from .postgres.adbc import export_postgres_query_via_adbc
+
         result = export_postgres_query_via_adbc(
             uri=uri,
             sql=sql,
@@ -634,6 +677,8 @@ def wrds_sql_to_pq(
 
         promote_temp_parquet(tmp_pq_file, pq_file)
         return str(pq_file)
+
+    from .postgres.duckdb_pg import read_postgres_query
 
     query = read_postgres_query(
         uri=uri,
