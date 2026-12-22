@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+### Added
+
+- `wrds_sql_to_pq(..., skip_existing=True)` reuses an existing file without checking credentials or contacting WRDS.
+- `wrds_sql_to_pq(..., update_from="schema.table")` checks one WRDS table's update date and records its comment in the Parquet metadata.
+  The query runs if the output is missing, undated or older than the source.
+  Both [options](https://iangow.github.io/db2pq/wrds-to-pq.html#reusing-the-results-of-a-sql-query) return the path of the new or reused file.
+
 ## [0.4.1] - 2026-12-16
 
 ### Added
