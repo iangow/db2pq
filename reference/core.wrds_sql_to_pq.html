@@ -471,6 +471,7 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
   <ul class="collapse">
   <li><a href="#parameters" id="toc-parameters" class="nav-link" data-scroll-target="#parameters">Parameters</a></li>
   <li><a href="#returns" id="toc-returns" class="nav-link" data-scroll-target="#returns">Returns</a></li>
+  <li><a href="#raises" id="toc-raises" class="nav-link" data-scroll-target="#raises">Raises</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -500,16 +501,18 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    adbc_use_copy<span class="op">=</span><span class="va">None</span>,</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    archive<span class="op">=</span><span class="va">False</span>,</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    archive_dir<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    skip_existing<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    update_from<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Run a SQL query against WRDS PostgreSQL and write the result to Parquet.</p>
 <section id="parameters" class="level2 doc-section doc-section-parameters">
 <h2 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h2>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 13%">
-<col style="width: 7%">
-<col style="width: 73%">
-<col style="width: 5%">
+<col style="width: 6%">
+<col style="width: 3%">
+<col style="width: 86%">
+<col style="width: 2%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -541,7 +544,7 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <tr class="even">
 <td>wrds_id</td>
 <td>str</td>
-<td>WRDS user ID used to access WRDS services. This parameter is required and must be provided either explicitly or via the <code>WRDS_ID</code> environment variable.</td>
+<td>WRDS account used for database access. Defaults to <code>WRDS_ID</code>.</td>
 <td><code>None</code></td>
 </tr>
 <tr class="odd">
@@ -598,12 +601,41 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <td>Explicitly enable or disable the PostgreSQL ADBC driver’s <code>COPY</code> optimization when <code>engine="adbc"</code>.</td>
 <td><code>None</code></td>
 </tr>
+<tr class="even">
+<td>archive</td>
+<td>bool</td>
+<td>Archive the previous file before replacing it.</td>
+<td><code>False</code></td>
+</tr>
+<tr class="odd">
+<td>archive_dir</td>
+<td>str</td>
+<td>Archive directory under the output schema directory.</td>
+<td><code>None</code></td>
+</tr>
+<tr class="even">
+<td>skip_existing</td>
+<td>bool</td>
+<td>If the destination file exists, return its path without checking credentials, connecting to WRDS or reading the file.</td>
+<td><code>False</code></td>
+</tr>
+<tr class="odd">
+<td>update_from</td>
+<td>str</td>
+<td>Check the update date of one WRDS table named <code>"schema.table"</code>. Run the SQL if the output is missing, its stored date is unknown, or the source date is newer. Store the table comment in the Parquet file’s <code>last_modified</code> metadata. Changes to the SQL and other tables are ignored. Incompatible with <code>skip_existing=True</code> and an explicit <code>modified</code> value.</td>
+<td><code>None</code></td>
+</tr>
 </tbody>
 </table>
 </section>
 <section id="returns" class="level2 doc-section doc-section-returns">
 <h2 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h2>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 13%">
+<col style="width: 77%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Name</th>
@@ -614,8 +646,32 @@ gtag('config', 'G-956NJDFV4Z', { 'anonymize_ip': true});
 <tbody>
 <tr class="odd">
 <td>pq_file</td>
-<td>str</td>
-<td>Name of parquet file created.</td>
+<td>str or None</td>
+<td>Path of the new or reused file, or <code>None</code> if the query returned no rows.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="raises" class="level2 doc-section doc-section-raises">
+<h2 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 6%">
+<col style="width: 9%">
+<col style="width: 84%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>ValueError</td>
+<td>If the update options conflict, the source name is invalid, or the named source has no usable update date.</td>
 </tr>
 </tbody>
 </table>
