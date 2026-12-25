@@ -4,12 +4,13 @@ Run `python -m db2pq guide` for the offline agent guide (llms.txt).
 """
 
 name = "db2pq"
-__version__ = "0.5.0"
+__version__ = "0.6.0.dev0"
 
 from importlib import import_module
 
-_LAZY_MODULES = {"config", "core", "credentials", "files", "ibis", "inventory", "postgres"}
+_LAZY_MODULES = {"config", "core", "credentials", "files", "ibis", "inventory", "postgres", "project_data"}
 _PUBLIC_EXPORTS = [
+    "check_data", "fetch_data", "update_data",
     "db_to_pq", "pg_update_pq", "db_to_pg", "ibis_to_pq", "wrds_pg_to_pq",
     "wrds_sql_to_pq", "wrds_pg_to_pg", "db_schema_to_pq", "wrds_update_pq",
     "pq_list_files", "wrds_update_schema", "pq_last_modified", "pq_archive",
@@ -52,6 +53,9 @@ def _load_generated_public_api() -> bool:
 if not _load_generated_public_api():
     from .results import UpdateResult
 
+    check_data = _lazy_export(".project_data", "check_data")
+    fetch_data = _lazy_export(".project_data", "fetch_data")
+    update_data = _lazy_export(".project_data", "update_data")
     db_to_pq = _lazy_export(".core", "db_to_pq")
     pg_update_pq = _lazy_export(".core", "pg_update_pq")
     db_to_pg = _lazy_export(".core", "db_to_pg")

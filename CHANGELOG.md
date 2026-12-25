@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- `check_data()`, `fetch_data()` and `update_data()` select WRDS inputs from
+  project TOML manifests. Minimal `[[wrds]]`-only manifests need no chapter
+  structure. Optional named selections use exact keys and a configurable section.
+- Missing-file fetches stage and validate transfers and never replace existing
+  destinations. Checks and dry runs are offline; unreadable files are preserved.
+- Python versions before 3.11 install the required `tomli` parser automatically.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

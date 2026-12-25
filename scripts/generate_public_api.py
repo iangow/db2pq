@@ -13,6 +13,9 @@ if str(ROOT) not in sys.path:
 
 
 EXPORTS = [
+    (".project_data", "check_data"),
+    (".project_data", "fetch_data"),
+    (".project_data", "update_data"),
     (".core", "db_to_pq"),
     (".core", "pg_update_pq"),
     (".core", "db_to_pg"),

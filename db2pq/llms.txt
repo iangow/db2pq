@@ -35,3 +35,19 @@ Set `DB2PQ_NONINTERACTIVE=1` for unattended Python runs. Check the project setti
 - [WRDS updates and result statuses](https://iangow.github.io/db2pq/wrds-to-pq.html)
 - [Local Parquet examples](https://iangow.github.io/db2pq/parquet-utilities-examples.html)
 - [Contributor instructions](https://github.com/iangow/db2pq/blob/main/AGENTS.md)
+
+## Project manifests
+
+Development db2pq >= 0.6.0.dev0 provides `check_data()`, `fetch_data()` and
+`update_data()` for data_manifest.toml. A minimal file has only [[wrds]]
+groups, each with a tables array. Omit the selection to use all tables.
+Optional [datasets] maps exact keys to table arrays; [helpers] adds inputs
+for those keys. Use section="chapters" for book manifests. Filenames are
+not normalized. The parser rejects unsupported options before any transfer.
+
+Use `db2pq.check_data(data_dir="./data")` offline, then
+`db2pq.fetch_data(data_dir="./data", dry_run=True)` to preview. Download only
+when requested by omitting dry_run. Updates require an explicit request;
+use archive=True to retain replaced files. Inspect local status and, on
+updates, update_status. Leave unreadable files intact. Empty selections
+need no data directory or credentials. Python < 3.11 installs tomli automatically.

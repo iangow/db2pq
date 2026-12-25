@@ -71,6 +71,12 @@ quartodoc:
           - "{{ contents }}"
   css: reference/_styles-quartodoc.css
   sections:
+    - title: Project Manifests
+      desc: Check, fetch or update project inputs from a TOML manifest.
+      contents:
+        - project_data.check_data
+        - project_data.fetch_data
+        - project_data.update_data
     - title: Parquet Export
       desc: Helpers for exporting PostgreSQL and WRDS data into Parquet files.
       contents:

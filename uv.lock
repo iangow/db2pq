@@ -1086,7 +1086,7 @@ wheels = [
 
 [[package]]
 name = "db2pq"
-version = "0.5.0"
+version = "0.6.0.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "adbc-driver-postgresql", version = "1.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
@@ -1100,6 +1100,7 @@ dependencies = [
     { name = "pyarrow", version = "23.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
     { name = "python-dotenv", version = "1.2.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.10'" },
     { name = "python-dotenv", version = "1.2.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.10'" },
+    { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
 
 [package.optional-dependencies]
@@ -1155,6 +1156,7 @@ requires-dist = [
     { name = "python-dotenv" },
     { name = "quartodoc", marker = "extra == 'docs'", specifier = ">=0.11,<0.12" },
     { name = "requests-toolbelt", marker = "extra == 'release'", specifier = ">=1.0.0" },
+    { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2" },
     { name = "twine", marker = "extra == 'release'", specifier = ">=6.2.0" },
 ]
 provides-extras = ["sas", "pandas", "adbc", "ibis", "dev", "docs", "release"]

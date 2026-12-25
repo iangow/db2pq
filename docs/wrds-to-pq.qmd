@@ -380,3 +380,54 @@ wrds_update_pq("funda", "comp", archive=True)
 ## Related guides
 
 - [Using the WRDS web query](web-query.qmd)
+
+## Project manifests
+
+The development version provides `check_data()`, `fetch_data()` and
+`update_data()` for project inputs. A minimal `data_manifest.toml` needs
+only the download groups:
+
+```toml
+[[wrds]]
+tables = ["comp.funda", "crsp.dsi"]
+```
+
+```python
+import db2pq
+
+files = db2pq.check_data(data_dir="./data")
+preview = db2pq.fetch_data(data_dir="./data", dry_run=True)
+# After inspecting the preview and configuring WRDS access:
+# db2pq.fetch_data(data_dir="./data")
+# db2pq.update_data(data_dir="./data", archive=True)
+```
+
+Each result is a list of records with `schema`, `table`, `status` and `path`.
+Checks and previews are offline and create no files. Fetch downloads missing
+files only, leaving existing and unreadable files alone. Updates must be
+requested explicitly; completed updates recheck the local files and also
+report `update_status`, the underlying `UpdateResult.status`.
+A readable footer does not establish completeness or freshness.
+
+For optional named selections, add
+
+```toml
+[datasets]
+analysis = ["comp.funda"]
+intro = []
+
+[helpers]
+analysis = ["crsp.dsi"]
+```
+
+Use `db2pq.check_data("analysis", data_dir="./data")`, pass a list of keys,
+or omit the selection for all keys. Keys are exact: filenames and suffixes
+are not transformed. Use `section="chapters"` with an existing book manifest.
+Selections include helper tables and follow the `[[wrds]]` download order.
+A single-table group can declare column types with
+`options = ["--col-type", "column=int32"]`. The whole manifest is validated
+before any transfer, and arbitrary command-line flags are rejected.
+Empty selections need no data directory or credentials.
+
+The TOML parser is built into Python 3.11 and later; older supported versions
+install `tomli` automatically. No separate parser installation is needed.
