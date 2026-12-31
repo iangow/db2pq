@@ -38,7 +38,7 @@ Set `DB2PQ_NONINTERACTIVE=1` for unattended Python runs. Check the project setti
 
 ## Project manifests
 
-Development db2pq >= 0.6.0.dev0 provides `check_data()`, `fetch_data()` and
+db2pq >= 0.6.0 provides `check_data()`, `fetch_data()` and
 `update_data()` for data_manifest.toml. A minimal file has only [[wrds]]
 groups, each with a tables array. Omit the selection to use all tables.
 Optional [datasets] maps exact keys to table arrays; [helpers] adds inputs

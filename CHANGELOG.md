@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-31
+
 ### Added
 
 - `check_data()`, `fetch_data()` and `update_data()` select WRDS inputs from
@@ -260,7 +262,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Added WRDS SSH setup documentation for SAS-based metadata workflows.
 - Improved API and output layout documentation.
 
-[Unreleased]: https://github.com/iangow/db2pq/compare/0.4.1...HEAD
+[Unreleased]: https://github.com/iangow/db2pq/compare/0.6.0...HEAD
+[0.6.0]: https://github.com/iangow/db2pq/releases/tag/0.6.0
+[0.5.0]: https://github.com/iangow/db2pq/releases/tag/0.5.0
 [0.4.1]: https://github.com/iangow/db2pq/releases/tag/0.4.1
 [0.4.0]: https://github.com/iangow/db2pq/releases/tag/0.4.0
 [0.2.9]: https://github.com/iangow/db2pq/releases/tag/0.2.9

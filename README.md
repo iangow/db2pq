@@ -565,7 +565,7 @@ MIT License. See `LICENSE`.
 
 ## Project manifests
 
-The development version provides `check_data()`, `fetch_data()` and
+Version 0.6.0 adds `check_data()`, `fetch_data()` and
 `update_data()` for project inputs. A minimal `data_manifest.toml` needs
 only the download groups:
 
